@@ -48,6 +48,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - run: npm run db:migrate
+      - run: npm run db:seed
       - run: npm run test:coverage
       - run: npm run build
       - run: npm audit --audit-level=high
