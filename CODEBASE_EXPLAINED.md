@@ -36,12 +36,25 @@ foodapp/
 
 ## API Map
 
-| Method   | Route               | What it does                                       | Handler file                                 | Frontend caller                            |
-| -------- | ------------------- | -------------------------------------------------- | -------------------------------------------- | ------------------------------------------ |
-| `GET`    | `/api/health`       | Returns `{ status: 'ok', timestamp, env }`         | `server/src/controllers/healthController.js` | `client/src/App.jsx`                       |
-| `GET`    | `/api/auth/me`      | Returns verified user identity & profile           | `server/src/controllers/authController.js`   | `client/src/features/auth/useAuth.js`      |
-| `POST`   | `/api/auth/onboard` | Saves role, display name, and privacy consent      | `server/src/controllers/authController.js`   | `client/src/features/auth/AuthPage.jsx`    |
-| `DELETE` | `/api/account`      | Deletes user profile, data, and Supabase Auth user | `server/src/controllers/authController.js`   | `client/src/features/auth/AccountPage.jsx` |
+| Method   | Route                            | What it does                                        | Handler file                                   | Frontend caller                                          |
+| -------- | -------------------------------- | --------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| `GET`    | `/api/health`                    | Returns `{ status: 'ok', timestamp, env }`          | `server/src/controllers/healthController.js`   | `client/src/App.jsx`                                     |
+| `GET`    | `/api/auth/me`                   | Returns verified user identity & profile            | `server/src/controllers/authController.js`     | `client/src/features/auth/useAuth.js`                    |
+| `POST`   | `/api/auth/onboard`              | Saves role, display name, and privacy consent       | `server/src/controllers/authController.js`     | `client/src/features/auth/AuthPage.jsx`                  |
+| `DELETE` | `/api/account`                   | Deletes user profile, data, and Supabase Auth user  | `server/src/controllers/authController.js`     | `client/src/features/auth/AccountPage.jsx`               |
+| `GET`    | `/api/business/me`               | Gets authenticated owner's business profile         | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
+| `PUT`    | `/api/business/me`               | Creates/updates business profile + 14-digit FSSAI   | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessProfileForm.jsx`   |
+| `GET`    | `/api/business/listings`         | Lists paginated listings owned by the business      | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
+| `POST`   | `/api/listings`                  | Publishes a new listing (verified business only)    | `server/src/controllers/businessController.js` | `client/src/features/business/QuickListingForm.jsx`      |
+| `PATCH`  | `/api/listings/:id`              | Edits live quantity, pause/resume, or prices (IDOR) | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
+| `POST`   | `/api/listings/:id/repeat`       | Repeats a previous listing for today                | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
+| `POST`   | `/api/listings/:id/cancel`       | Cancels an owned listing                            | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
+| `GET`    | `/api/business/templates`        | Lists saved listing templates                       | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
+| `POST`   | `/api/business/templates`        | Saves a reusable listing template                   | `server/src/controllers/businessController.js` | `client/src/features/business/QuickListingForm.jsx`      |
+| `POST`   | `/api/business/upload`           | Validates & uploads photo to Supabase Storage       | `server/src/controllers/businessController.js` | `client/src/features/business/QuickListingForm.jsx`      |
+| `POST`   | `/api/business/draft-from-photo` | Gemini AI suggests draft listing from food photo    | `server/src/controllers/businessController.js` | `client/src/features/business/QuickListingForm.jsx`      |
+| `GET`    | `/api/business/reservations`     | Lists paginated customer reservations for business  | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
+| `POST`   | `/api/pickup/verify`             | Verifies 6-char pickup code & marks collected       | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
 
 ---
 
@@ -81,6 +94,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **Phase 3:** Added business profile + 14-digit FSSAI, verified-only listing creation (<30s defaults, templates, repeat yesterday's listing, pause/cancel/qty edit), Supabase Storage upload validation, Google Geocoding + Places Autocomplete + Gemini photo-to-draft with graceful fallback, reservation inbox, brute-force-protected pickup verification, and IDOR/validation/axe tests.
 - **Phase 2:** Added Supabase JWT verification middleware (`auth.js`), `requireRole` RBAC, Postgres-backed serverless rate limiter (`rateLimit.js`), `security_events` logging, `GET /api/auth/me`, `POST /api/auth/onboard`, `DELETE /api/account`, client `supabaseClient.js`, `AuthPage` (email, magic link, Google Sign-In, role, consent), `AccountPage`, UI primitives (`Input`, `Card`, `Badge`, `Toast`), and auth/RBAC/rate-limit/axe tests.
 - **Phase 1:** Added plain-SQL schema migrations (`001_initial_schema.sql`, `002_rls_policies.sql`, `003_functions.sql`), Hyderabad demo seed (`seed.sql`), `pg` pool + migration/seed runners, pure `pricing.js`, `freshness.js`, and `pickupCode.js` utilities with unit and RLS tests; updated default `GEMINI_MODEL` to `gemini-3.8-flash`.
 - **Phase 0:** Initialized git repository, monorepo skeleton (`client`, `server`, `api`), quality gates (ESLint, Prettier, Vitest, Husky, GitHub Actions CI, Gitleaks), `GET /api/health`, accessible client shell, `SCORECARD.md`, `PROBLEM_STATEMENT.md`, `AGENT_BRIEF.md`, and `docs/REQUIREMENTS_TRACE.md`.
@@ -312,3 +326,27 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 - **What they are:** Client Supabase login/logout helper, `useAuth` hook, `AuthPage` (email, magic link, Google Sign-In, role, consent), `AccountPage`, accessible UI wrappers, and `jest-axe` tests.
 - **Why they exist:** Gives customers and businesses a fast, accessible sign-in and account management flow.
+
+---
+
+### Phase 3 Business Flow Files
+
+#### `server/src/data/{businessData,listingData,reservationData}.js`
+
+- **What they are:** Parameterized SQL data-access modules for businesses, listings, templates, and business reservation inbox/pickup verification.
+- **Why they exist:** Keeps SQL isolated in the data layer with pagination and single-JOIN queries (no N+1).
+
+#### `server/src/services/{googleService,businessService,businessListingService}.js`
+
+- **What they are:** Business logic for 14-digit FSSAI profile, Google Geocoding + Gemini photo-to-draft (graceful fallback), image upload validation, <30s listing defaults, repeat/cancel/edit, and pickup verification.
+- **Why they exist:** Enforces verification, ownership (no IDOR), and input validation on the server.
+
+#### `server/src/controllers/businessController.js`, `server/src/routes/{business,listings,pickup}.js`, & `server/tests/business.test.js`
+
+- **What they are:** Express routes/controllers for all business endpoints plus integration tests proving FSSAI validation, pending-verification blocking, IDOR protection, upload checks, Gemini fallback, and pickup verification.
+- **Why they exist:** Exposes the business API securely with rate limiting on write/verify endpoints.
+
+#### `client/src/features/business/*`, `client/src/components/ui/{Select,Skeleton}.*`, & `client/tests/BusinessDashboard.test.jsx`
+
+- **What they are:** Mobile-first `BusinessDashboardPage`, `BusinessProfileForm` (Places Autocomplete), `QuickListingForm` (<30s defaults, templates, photo draft), `Select`/`Skeleton` UI wrappers, and `jest-axe` tests.
+- **Why they exist:** Lets busy staff list surplus food in under 30 seconds and verify customer pickups.
