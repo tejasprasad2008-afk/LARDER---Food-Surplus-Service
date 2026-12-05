@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiRequest } from '../../services/apiClient.js';
 import { useCountdownNow } from '../../hooks/useCountdownNow.js';
 import { Button } from '../../components/ui/Button.jsx';
@@ -8,12 +9,10 @@ import { Select } from '../../components/ui/Select.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { Toast } from '../../components/ui/Toast.jsx';
 import { ListingCard } from './ListingCard.jsx';
-import { HeroSlider } from './HeroSlider.jsx';
+import { HYDERABAD_AREAS } from './LocationPage.jsx';
 import './BrowsePage.css';
 
 const MapView = lazy(() => import('./MapView.jsx'));
-
-const HYDERABAD_CENTER = { lat: 17.4435, lng: 78.3772 };
 
 /**
  * Customer browse page with debounced filters, Budget picks, mobile map/list toggle,
@@ -21,6 +20,15 @@ const HYDERABAD_CENTER = { lat: 17.4435, lng: 78.3772 };
  */
 export function BrowsePage() {
   const nowMs = useCountdownNow();
+  const [area] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('surplus_location');
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // Ignore storage errors
+    }
+    return HYDERABAD_AREAS[0];
+  });
   const [listings, setListings] = useState([]);
   const [mealsRescued, setMealsRescued] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -37,8 +45,8 @@ export function BrowsePage() {
     let active = true;
     const timer = window.setTimeout(() => {
       const params = new URLSearchParams({
-        lat: String(HYDERABAD_CENTER.lat),
-        lng: String(HYDERABAD_CENTER.lng),
+        lat: String(area.lat),
+        lng: String(area.lng),
         sort: budgetOnly ? 'price_asc' : sort,
       });
       if (diet) params.set('diet', diet);
@@ -67,15 +75,13 @@ export function BrowsePage() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [diet, category, maxPrice, budgetOnly, sort]);
+  }, [area.lat, area.lng, diet, category, maxPrice, budgetOnly, sort]);
 
   return (
     <section aria-labelledby="browse-heading">
-      <HeroSlider />
-
       <div id="deals-section" className="impact-strip" role="region" aria-label="Community impact">
-        🌱 <strong>{mealsRescued}</strong> meals rescued in Hyderabad · Reduce food waste, get good
-        food cheaply
+        🌱 <strong>{mealsRescued}</strong> meals rescued · Showing deals near{' '}
+        <strong>{area.label}</strong> (<Link to="/location">Change area</Link>)
       </div>
 
       <h1 id="browse-heading">Nearby Surplus Deals</h1>
@@ -155,7 +161,7 @@ export function BrowsePage() {
           className={`browse-map-pane ${mobileView === 'map' ? 'browse-map-pane--active' : ''}`.trim()}
         >
           <Suspense fallback={<Skeleton height="360px" />}>
-            <MapView listings={listings} center={HYDERABAD_CENTER} />
+            <MapView listings={listings} center={{ lat: area.lat, lng: area.lng }} />
           </Suspense>
         </div>
       </div>

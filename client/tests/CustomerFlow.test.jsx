@@ -4,6 +4,7 @@ import { axe } from 'jest-axe';
 import { ListingCard } from '../src/features/customer/ListingCard.jsx';
 import { CountdownChip } from '../src/components/ui/CountdownChip.jsx';
 import { HeroSlider } from '../src/features/customer/HeroSlider.jsx';
+import { LocationPage } from '../src/features/customer/LocationPage.jsx';
 
 describe('Customer UI components', () => {
   it('renders ListingCard with FSSAI/diet/allergens/directions and zero axe violations', async () => {
@@ -53,7 +54,11 @@ describe('Customer UI components', () => {
   });
 
   it('renders HeroSlider with slide controls and zero axe violations', async () => {
-    const { container } = render(<HeroSlider />);
+    const { container } = render(
+      <MemoryRouter>
+        <HeroSlider />
+      </MemoryRouter>
+    );
 
     expect(screen.getByRole('link', { name: /Browse Deals/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Slide 1/i })).toHaveAttribute(
@@ -63,5 +68,25 @@ describe('Customer UI components', () => {
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();
+  });
+
+  it('renders LocationPage with Gachibowli default and zero axe violations', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true, data: { listings: [] } }),
+    });
+
+    const { container } = render(
+      <MemoryRouter>
+        <LocationPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole('heading', { name: /Check Your Location/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Gachibowli \(Default\)/i })).toBeInTheDocument();
+
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+    vi.restoreAllMocks();
   });
 });

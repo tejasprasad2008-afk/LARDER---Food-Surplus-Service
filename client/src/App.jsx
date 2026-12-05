@@ -1,9 +1,16 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useNavigate } from 'react-router-dom';
 import { STRINGS } from './constants/strings.js';
 import { Skeleton } from './components/ui/Skeleton.jsx';
 import { useAuth } from './features/auth/useAuth.js';
-import { BrowsePage } from './features/customer/BrowsePage.jsx';
+import { LandingPage } from './features/landing/LandingPage.jsx';
+
+const BrowsePage = lazy(() =>
+  import('./features/customer/BrowsePage.jsx').then((m) => ({ default: m.BrowsePage }))
+);
+const LocationPage = lazy(() =>
+  import('./features/customer/LocationPage.jsx').then((m) => ({ default: m.LocationPage }))
+);
 
 const AuthPage = lazy(() =>
   import('./features/auth/AuthPage.jsx').then((m) => ({ default: m.AuthPage }))
@@ -31,6 +38,18 @@ const LegalPage = lazy(() =>
 );
 
 /**
+ * Auth route wrapper that redirects to /location (or /business) after sign-in.
+ */
+function AuthRoute({ auth }) {
+  const navigate = useNavigate();
+  const handleSuccess = async () => {
+    const prof = await auth.refreshProfile();
+    navigate(prof?.role === 'business' ? '/business' : '/location');
+  };
+  return <AuthPage onSuccess={handleSuccess} />;
+}
+
+/**
  * Root application component with semantic landmarks, skip link, route splitting, and mobile nav.
  */
 export function App() {
@@ -45,12 +64,20 @@ export function App() {
         <header className="app-header">
           <nav
             aria-label="Primary navigation"
-            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 'var(--space-3)',
+            }}
           >
             <div>
               <Link to="/">{STRINGS.appName}</Link> · {STRINGS.cityLabel}
             </div>
-            <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
+            <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
+              <Link to="/location">Location</Link>
+              <Link to="/browse">Browse Deals</Link>
               <Link to="/reservations">My Orders</Link>
               {auth.user && auth.profile?.role === 'business' ? (
                 <Link to="/business">Business</Link>
@@ -62,10 +89,12 @@ export function App() {
         <main id="main-content" className="app-main" tabIndex={-1}>
           <Suspense fallback={<Skeleton height="240px" />}>
             <Routes>
-              <Route path="/" element={<BrowsePage />} />
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/location" element={<LocationPage />} />
+              <Route path="/browse" element={<BrowsePage />} />
               <Route path="/listings/:id" element={<ListingDetailPage auth={auth} />} />
               <Route path="/reservations" element={<MyReservationsPage auth={auth} />} />
-              <Route path="/auth" element={<AuthPage onSuccess={auth.refreshProfile} />} />
+              <Route path="/auth" element={<AuthRoute auth={auth} />} />
               <Route path="/account" element={<AccountPage auth={auth} />} />
               <Route path="/business" element={<BusinessDashboardPage auth={auth} />} />
               <Route path="/legal/privacy" element={<LegalPage docKey="privacy" />} />
@@ -94,8 +123,10 @@ export function App() {
           </nav>
         </footer>
         <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
-          <Link to="/">Browse</Link>
-          <Link to="/reservations">My Orders</Link>
+          <Link to="/">Home</Link>
+          <Link to="/location">Location</Link>
+          <Link to="/browse">Browse</Link>
+          <Link to="/reservations">Orders</Link>
           {auth.user ? <Link to="/account">Account</Link> : <Link to="/auth">Sign in</Link>}
         </nav>
       </div>

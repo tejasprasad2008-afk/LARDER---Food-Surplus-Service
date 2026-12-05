@@ -95,7 +95,12 @@ export function AuthPage({ onSuccess }) {
       setErrorMsg('Supabase Auth is not configured in environment variables.');
       return;
     }
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google' });
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/location`,
+      },
+    });
     if (error) setErrorMsg(error.message);
   };
 

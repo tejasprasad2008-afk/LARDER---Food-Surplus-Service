@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import './HeroSlider.css';
 
 // WCAG AA >= 4.5:1 contrast with white text
@@ -45,7 +46,7 @@ const SLIDES = [
  * Split-word hero slider adapted for Local Surplus Marketplace (Hyderabad).
  * Uses CSS background-position sprite crops and Web Animations API with reduced-motion support.
  */
-export function HeroSlider() {
+export function HeroSlider({ ctaTo = '/browse', ctaLabel = 'Browse Deals' }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const bowlsRef = useRef([]);
   const slide = SLIDES[activeIndex];
@@ -216,9 +217,9 @@ export function HeroSlider() {
           <span className="hero-price">{slide.price}</span>{' '}
           <span className="hero-price-orig">{slide.originalPrice}</span>
         </div>
-        <a className="hero-cta" href="#deals-section">
-          Browse Deals
-        </a>
+        <Link className="hero-cta" to={ctaTo}>
+          {ctaLabel}
+        </Link>
       </div>
     </section>
   );
