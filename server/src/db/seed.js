@@ -12,7 +12,14 @@ const SEED_PATH = path.resolve(__dirname, '../../../supabase/seed.sql');
  */
 export async function runSeed(pool = getPool()) {
   const sql = await fs.readFile(SEED_PATH, 'utf8');
-  await pool.query(sql);
+  const client = await pool.connect();
+  try {
+    await client.query('SELECT pg_advisory_lock(742911)');
+    await client.query(sql);
+  } finally {
+    await client.query('SELECT pg_advisory_unlock(742911)').catch(() => {});
+    client.release();
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

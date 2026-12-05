@@ -5,11 +5,15 @@ import {
   postListing,
   postRepeatListing,
 } from '../controllers/businessController.js';
+import { getPublicListing, getPublicListings } from '../controllers/customerController.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
 const router = Router();
+
+router.get('/', asyncHandler(getPublicListings));
+router.get('/:id', asyncHandler(getPublicListing));
 
 router.post(
   '/',
