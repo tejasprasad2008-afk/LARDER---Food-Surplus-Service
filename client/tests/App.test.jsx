@@ -17,10 +17,11 @@ describe('App shell', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders nearby deals heading and impact strip', async () => {
+  it('renders landing page with What We Do, Our Services, and impact strip', async () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /Nearby Surplus Deals/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /What We Do/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Our Services/i })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByText(/42/)).toBeInTheDocument();
     });

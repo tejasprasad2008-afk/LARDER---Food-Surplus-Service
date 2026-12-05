@@ -402,6 +402,11 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 - **What they are:** Draft Privacy Notice, Terms of Use, Refund & Cancellation Policy, and Grievance Contact pages (marked "Draft — Needs legal review") plus `jest-axe` tests.
 - **Why they exist:** Satisfies transparency, consent, and legal-disclosure requirements.
 
+#### `client/src/features/landing/LandingPage.jsx` & `client/src/features/customer/LocationPage.jsx`
+
+- **What they are:** Dedicated Landing Page (`/` — HeroSlider, What We Do, Our Services, impact strip) and Location Checking Page (`/location` — browser geolocation check with Gachibowli default + nearby restaurant suggestions).
+- **Why they exist:** Separates marketing/onboarding from location selection and deals browsing (`/browse`).
+
 #### `SECURITY.md`, `docs/PERFORMANCE.md`, `docs/ACCESSIBILITY.md`, `docs/GOOGLE_SERVICES.md`, & `docs/DEMO.md`
 
 - **What they are:** Threat model, real `EXPLAIN ANALYZE` & bundle-size notes, WCAG 2.2 AA checklist, Google Services fallback guide, and Hyderabad demo walkthrough.
