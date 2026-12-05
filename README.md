@@ -37,7 +37,18 @@ A marketplace where local bakeries, cafés, and restaurants in Hyderabad sell su
 - `e2e/` — Playwright + `@axe-core/playwright` mobile and desktop accessibility tests.
 - `docs/` — `REQUIREMENTS_TRACE.md`, `PERFORMANCE.md`, `ACCESSIBILITY.md`, `GOOGLE_SERVICES.md`, `DEMO.md`.
 
-## Run Locally (One Command After Env Setup)
+## Quick Start (Clone, Install & Run in One Command)
+
+```bash
+git clone https://github.com/tejasprasad2008-afk/local-surplus-marketplace.git && cd local-surplus-marketplace && npm run setup:run
+```
+
+- Frontend: `http://localhost:5173`
+- API Health: `http://localhost:4000/api/health`
+
+_(To enable database & auth features, add your `DATABASE_URL` and Supabase keys to `.env`, then run `npm run db:migrate && npm run db:seed`.)_
+
+## Run Locally (Step by Step)
 
 1. **Install & configure:**
    ```bash
