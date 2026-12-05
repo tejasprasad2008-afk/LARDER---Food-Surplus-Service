@@ -1,10 +1,11 @@
 .hero-slider {
   --sheet: url('https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261127_020356_0c1f1f62-b6fd-48a1-9a0b-ac9d3fa08718.png&w=2600&q=85');
-  --u: min(100vw / 1440, 100svh / 900);
+  container-type: inline-size;
+  --u: min(100cqi / 1440, 640px / 900);
   --f: var(--u);
   position: relative;
   width: 100%;
-  min-height: min(100svh, 820px);
+  min-height: 540px;
   overflow: hidden;
   touch-action: pan-y;
   user-select: none;
@@ -38,7 +39,7 @@
 .hero-stage {
   position: relative;
   width: 100%;
-  height: min(100svh, 820px);
+  height: 540px;
 }
 
 .hero-frame {
