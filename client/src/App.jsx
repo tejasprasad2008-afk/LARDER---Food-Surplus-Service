@@ -1,48 +1,34 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
-import { apiRequest } from './services/apiClient.js';
 import { STRINGS } from './constants/strings.js';
-import { Button } from './components/ui/Button.jsx';
+import { Skeleton } from './components/ui/Skeleton.jsx';
 import { useAuth } from './features/auth/useAuth.js';
-import { AuthPage } from './features/auth/AuthPage.jsx';
-import { AccountPage } from './features/auth/AccountPage.jsx';
-import { BusinessDashboardPage } from './features/business/BusinessDashboardPage.jsx';
+import { BrowsePage } from './features/customer/BrowsePage.jsx';
+
+const AuthPage = lazy(() =>
+  import('./features/auth/AuthPage.jsx').then((m) => ({ default: m.AuthPage }))
+);
+const AccountPage = lazy(() =>
+  import('./features/auth/AccountPage.jsx').then((m) => ({ default: m.AccountPage }))
+);
+const BusinessDashboardPage = lazy(() =>
+  import('./features/business/BusinessDashboardPage.jsx').then((m) => ({
+    default: m.BusinessDashboardPage,
+  }))
+);
+const ListingDetailPage = lazy(() =>
+  import('./features/customer/ListingDetailPage.jsx').then((m) => ({
+    default: m.ListingDetailPage,
+  }))
+);
+const MyReservationsPage = lazy(() =>
+  import('./features/customer/MyReservationsPage.jsx').then((m) => ({
+    default: m.MyReservationsPage,
+  }))
+);
 
 /**
- * Home placeholder page rendered during Phase 0 setup.
- */
-function HomePage() {
-  const [status, setStatus] = useState(STRINGS.healthChecking);
-
-  const checkHealth = () => {
-    setStatus(STRINGS.healthChecking);
-    apiRequest('/health')
-      .then((data) => {
-        setStatus(`${STRINGS.healthConnected} (${data.status})`);
-      })
-      .catch(() => {
-        setStatus(STRINGS.healthOffline);
-      });
-  };
-
-  useEffect(() => {
-    checkHealth();
-  }, []);
-
-  return (
-    <section aria-labelledby="home-heading">
-      <h1 id="home-heading">{STRINGS.appName}</h1>
-      <p>{STRINGS.tagline}</p>
-      <p role="status">{status}</p>
-      <Button onClick={checkHealth} variant="secondary">
-        Refresh API Status
-      </Button>
-    </section>
-  );
-}
-
-/**
- * Root application component with semantic landmarks and skip link.
+ * Root application component with semantic landmarks, skip link, route splitting, and mobile nav.
  */
 export function App() {
   const auth = useAuth();
@@ -62,6 +48,7 @@ export function App() {
               <Link to="/">{STRINGS.appName}</Link> · {STRINGS.cityLabel}
             </div>
             <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
+              <Link to="/reservations">My Orders</Link>
               {auth.user && auth.profile?.role === 'business' ? (
                 <Link to="/business">Business</Link>
               ) : null}
@@ -70,14 +57,23 @@ export function App() {
           </nav>
         </header>
         <main id="main-content" className="app-main" tabIndex={-1}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/auth" element={<AuthPage onSuccess={auth.refreshProfile} />} />
-            <Route path="/account" element={<AccountPage auth={auth} />} />
-            <Route path="/business" element={<BusinessDashboardPage auth={auth} />} />
-          </Routes>
+          <Suspense fallback={<Skeleton height="240px" />}>
+            <Routes>
+              <Route path="/" element={<BrowsePage />} />
+              <Route path="/listings/:id" element={<ListingDetailPage auth={auth} />} />
+              <Route path="/reservations" element={<MyReservationsPage auth={auth} />} />
+              <Route path="/auth" element={<AuthPage onSuccess={auth.refreshProfile} />} />
+              <Route path="/account" element={<AccountPage auth={auth} />} />
+              <Route path="/business" element={<BusinessDashboardPage auth={auth} />} />
+            </Routes>
+          </Suspense>
         </main>
         <footer className="app-footer">{STRINGS.footerNote}</footer>
+        <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
+          <Link to="/">Browse</Link>
+          <Link to="/reservations">My Orders</Link>
+          {auth.user ? <Link to="/account">Account</Link> : <Link to="/auth">Sign in</Link>}
+        </nav>
       </div>
     </BrowserRouter>
   );

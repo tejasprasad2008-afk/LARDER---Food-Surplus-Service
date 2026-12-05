@@ -22,29 +22,29 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 
 ## 2. Security
 
-| Status | Criterion                                                                                  | Evidence                                                                          |
-| ------ | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| [x]    | `helmet` with sensible CSP, CORS allowlist from env, request body size limits              | `server/src/app.js`                                                               |
-| [~]    | Postgres-backed rate limiting on auth, reservation, pickup-verify + brute-force protection | `server/src/middleware/rateLimit.js`, `routes/pickup.js` (reservation in Phase 4) |
-| [~]    | Schema validation (`zod`) on params, query, body; parameterised queries only               | `server/src/services/{authService,businessService,businessListingService}.js`     |
-| [x]    | Supabase JWT verification on protected routes + role & ownership checks (no IDOR) + tests  | `server/src/middleware/auth.js`, `server/tests/{auth,business}.test.js`           |
-| [x]    | RLS enabled on every table + tested                                                        | `supabase/migrations/002_rls_policies.sql`, `server/tests/db.test.js`             |
-| [x]    | Service-role key server-only; `.env.example` placeholders only                             | `.env.example`                                                                    |
-| [x]    | `gitleaks` in pre-commit and CI; `npm audit --audit-level=high` in CI; Dependabot config   | `.husky/pre-commit`, `.github/workflows/ci.yml`, `.github/dependabot.yml`         |
-| [x]    | Upload validation (type, size, bucket policies, safe filenames)                            | `server/src/services/businessService.js`, `server/tests/business.test.js`         |
-| [x]    | Cryptographically secure pickup codes (`crypto`)                                           | `server/src/utils/pickupCode.js`                                                  |
-| [x]    | No PII in logs; safe error messages                                                        | `server/src/middleware/errorHandler.js`                                           |
-| [ ]    | `SECURITY.md` threat model                                                                 | Phase 6                                                                           |
+| Status | Criterion                                                                                  | Evidence                                                                     |
+| ------ | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [x]    | `helmet` with sensible CSP, CORS allowlist from env, request body size limits              | `server/src/app.js`                                                          |
+| [x]    | Postgres-backed rate limiting on auth, reservation, pickup-verify + brute-force protection | `server/src/middleware/rateLimit.js`, `routes/{auth,pickup,reservations}.js` |
+| [x]    | Schema validation (`zod`) on params, query, body; parameterised queries only               | `server/src/services/{auth,business,businessListing,customer}Service.js`     |
+| [x]    | Supabase JWT verification on protected routes + role & ownership checks (no IDOR) + tests  | `server/src/middleware/auth.js`, `server/tests/{auth,business}.test.js`      |
+| [x]    | RLS enabled on every table + tested                                                        | `supabase/migrations/002_rls_policies.sql`, `server/tests/db.test.js`        |
+| [x]    | Service-role key server-only; `.env.example` placeholders only                             | `.env.example`                                                               |
+| [x]    | `gitleaks` in pre-commit and CI; `npm audit --audit-level=high` in CI; Dependabot config   | `.husky/pre-commit`, `.github/workflows/ci.yml`, `.github/dependabot.yml`    |
+| [x]    | Upload validation (type, size, bucket policies, safe filenames)                            | `server/src/services/businessService.js`, `server/tests/business.test.js`    |
+| [x]    | Cryptographically secure pickup codes (`crypto`)                                           | `server/src/utils/pickupCode.js`                                             |
+| [x]    | No PII in logs; safe error messages                                                        | `server/src/middleware/errorHandler.js`                                      |
+| [ ]    | `SECURITY.md` threat model                                                                 | Phase 6                                                                      |
 
 ## 3. Efficiency
 
-| Status | Criterion                                                                                                                                                  | Evidence                          |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| [ ]    | DB indexes (location, `(status, pickup_end)`, reservations by customer/business), no N+1, column selection, pagination, `EXPLAIN` in `docs/PERFORMANCE.md` | Phase 1 & Phase 6                 |
-| [ ]    | Gzip/brotli compression, short-TTL cache headers on public listings, idempotency keys on reservations                                                      | Phase 0 (`compression`) + Phase 4 |
-| [ ]    | Client route-level code splitting, lazy-loaded map & charts, lazy images, debounced filters                                                                | Phase 4 & Phase 5                 |
-| [ ]    | Single shared countdown ticking hook (paused when hidden)                                                                                                  | Phase 4                           |
-| [ ]    | Initial JS <= 200 KB gzipped (excluding map); Lighthouse mobile perf >= 90 in `docs/PERFORMANCE.md`                                                        | Phase 6                           |
+| Status | Criterion                                                                                                                                                  | Evidence                                                                         |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [ ]    | DB indexes (location, `(status, pickup_end)`, reservations by customer/business), no N+1, column selection, pagination, `EXPLAIN` in `docs/PERFORMANCE.md` | Phase 1 & Phase 6                                                                |
+| [x]    | Gzip/brotli compression, short-TTL cache headers on public listings, idempotency keys on reservations                                                      | `server/src/app.js`, `controllers/customerController.js`, `data/customerData.js` |
+| [~]    | Client route-level code splitting, lazy-loaded map & charts, lazy images, debounced filters                                                                | `client/src/App.jsx`, `BrowsePage.jsx`, `ListingCard.jsx` (charts in Phase 5)    |
+| [x]    | Single shared countdown ticking hook (paused when hidden)                                                                                                  | `client/src/hooks/useCountdownNow.js`                                            |
+| [ ]    | Initial JS <= 200 KB gzipped (excluding map); Lighthouse mobile perf >= 90 in `docs/PERFORMANCE.md`                                                        | Phase 6                                                                          |
 
 ## 4. Testing
 
@@ -60,36 +60,36 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 
 ## 5. Accessibility (WCAG 2.2 AA)
 
-| Status | Criterion                                                                                                                             | Evidence                                  |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [x]    | Semantic HTML, landmarks, heading order, `lang="en"`, skip link                                                                       | `client/index.html`, `client/src/App.jsx` |
-| [x]    | Input labels, error text with `aria-describedby` & `aria-invalid`                                                                     | `client/src/components/ui/Input.jsx`      |
-| [ ]    | Focus trap in modals/sheets, Escape to close, focus return, visible focus rings, full keyboard support                                | Phase 3+                                  |
-| [ ]    | Map always has full list alternative                                                                                                  | Phase 4                                   |
-| [ ]    | Countdown live region announces only at meaningful thresholds                                                                         | Phase 4                                   |
-| [ ]    | Never colour alone for meaning                                                                                                        | Phase 3+                                  |
-| [ ]    | Contrast >= 4.5:1 text / >= 3:1 UI, >= 44px touch targets, 320px reflow, 200% zoom, `prefers-reduced-motion` & `prefers-color-scheme` | `client/src/styles/tokens.css`            |
-| [ ]    | Useful image alt text, QR paired with text code, toasts use `role="status"`                                                           | Phase 3+                                  |
-| [ ]    | `jest-axe` on components & `@axe-core/playwright` on every page (0 violations); Lighthouse a11y >= 95; `docs/ACCESSIBILITY.md`        | Phase 0 (`jest-axe` setup) & Phase 6      |
+| Status | Criterion                                                                                                                             | Evidence                                                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [x]    | Semantic HTML, landmarks, heading order, `lang="en"`, skip link                                                                       | `client/index.html`, `client/src/App.jsx`                    |
+| [x]    | Input labels, error text with `aria-describedby` & `aria-invalid`                                                                     | `client/src/components/ui/Input.jsx`                         |
+| [x]    | Focus trap in modals/sheets, Escape to close, focus return, visible focus rings, full keyboard support                                | `client/src/components/ui/Modal.jsx`, `styles/global.css`    |
+| [x]    | Map always has full list alternative                                                                                                  | `client/src/features/customer/BrowsePage.jsx`, `MapView.jsx` |
+| [x]    | Countdown live region announces only at meaningful thresholds                                                                         | `client/src/components/ui/CountdownChip.jsx`                 |
+| [x]    | Never colour alone for meaning                                                                                                        | `client/src/components/ui/Badge.jsx`, `ListingCard.jsx`      |
+| [x]    | Contrast >= 4.5:1 text / >= 3:1 UI, >= 44px touch targets, 320px reflow, 200% zoom, `prefers-reduced-motion` & `prefers-color-scheme` | `client/src/styles/tokens.css`                               |
+| [x]    | Useful image alt text, QR paired with text code, toasts use `role="status"`                                                           | `ListingCard.jsx`, `MyReservationsPage.jsx`, `Toast.jsx`     |
+| [ ]    | `jest-axe` on components & `@axe-core/playwright` on every page (0 violations); Lighthouse a11y >= 95; `docs/ACCESSIBILITY.md`        | Phase 0 (`jest-axe` setup) & Phase 6                         |
 
 ## 6. Google Services
 
 | Status | Criterion                                                                         | Evidence                                                     |
 | ------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| [ ]    | Google Maps JavaScript API (map, markers, clustering) with graceful fallback      | Phase 4                                                      |
+| [x]    | Google Maps JavaScript API (map, markers, clustering) with graceful fallback      | `client/src/features/customer/MapView.jsx`                   |
 | [x]    | Places Autocomplete for business address entry                                    | `client/src/features/business/BusinessProfileForm.jsx`       |
 | [x]    | Geocoding for address → coordinates                                               | `server/src/services/googleService.js`                       |
-| [ ]    | Directions deep link on every listing                                             | Phase 4                                                      |
+| [x]    | Directions deep link on every listing                                             | `ListingCard.jsx`, `ListingDetailPage.jsx`                   |
 | [x]    | Google Sign-In via Supabase Auth                                                  | `client/src/features/auth/AuthPage.jsx`                      |
 | [x]    | Gemini API ("photo → draft listing") server-side, rate limited, graceful fallback | `server/src/services/googleService.js`, `routes/business.js` |
 | [ ]    | API key restrictions documented; `docs/GOOGLE_SERVICES.md`                        | Phase 6                                                      |
 
 ## 7. Problem Statement Alignment
 
-| Status | Criterion                                                                                                                      | Evidence                     |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
-| [x]    | `PROBLEM_STATEMENT.md` with original brief verbatim                                                                            | `PROBLEM_STATEMENT.md`       |
-| [~]    | `docs/REQUIREMENTS_TRACE.md` mapping every line of brief                                                                       | `docs/REQUIREMENTS_TRACE.md` |
-| [x]    | `README.md` opens with problem, users, solution, and industries (FoodTech, RetailTech, Sustainability)                         | `README.md`                  |
-| [ ]    | Marketing angle visible in UI ("meals rescued" impact strip, "Budget picks" filter/lowest-price sort, waste avoided analytics) | Phase 4 & Phase 5            |
-| [ ]    | `docs/DEMO.md` with seeded demo accounts & full journey                                                                        | Phase 6                      |
+| Status | Criterion                                                                                                                      | Evidence                                |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| [x]    | `PROBLEM_STATEMENT.md` with original brief verbatim                                                                            | `PROBLEM_STATEMENT.md`                  |
+| [~]    | `docs/REQUIREMENTS_TRACE.md` mapping every line of brief                                                                       | `docs/REQUIREMENTS_TRACE.md`            |
+| [x]    | `README.md` opens with problem, users, solution, and industries (FoodTech, RetailTech, Sustainability)                         | `README.md`                             |
+| [~]    | Marketing angle visible in UI ("meals rescued" impact strip, "Budget picks" filter/lowest-price sort, waste avoided analytics) | `BrowsePage.jsx` (analytics in Phase 5) |
+| [ ]    | `docs/DEMO.md` with seeded demo accounts & full journey                                                                        | Phase 6                                 |

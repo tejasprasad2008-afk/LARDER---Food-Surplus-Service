@@ -10,6 +10,7 @@ export function Skeleton({ height = '80px', className = '' }) {
     <div
       className={`ui-skeleton ${className}`.trim()}
       style={{ height }}
+      role="status"
       aria-busy="true"
       aria-label="Loading"
     />

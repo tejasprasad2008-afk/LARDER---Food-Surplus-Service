@@ -55,6 +55,11 @@ foodapp/
 | `POST`   | `/api/business/draft-from-photo` | Gemini AI suggests draft listing from food photo    | `server/src/controllers/businessController.js` | `client/src/features/business/QuickListingForm.jsx`      |
 | `GET`    | `/api/business/reservations`     | Lists paginated customer reservations for business  | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
 | `POST`   | `/api/pickup/verify`             | Verifies 6-char pickup code & marks collected       | `server/src/controllers/businessController.js` | `client/src/features/business/BusinessDashboardPage.jsx` |
+| `GET`    | `/api/listings`                  | Browses live nearby deals with filters & distance   | `server/src/controllers/customerController.js` | `client/src/features/customer/BrowsePage.jsx`            |
+| `GET`    | `/api/listings/:id`              | Returns live listing detail + business FSSAI        | `server/src/controllers/customerController.js` | `client/src/features/customer/ListingDetailPage.jsx`     |
+| `POST`   | `/api/reservations`              | Atomically reserves quantity with idempotency key   | `server/src/controllers/customerController.js` | `client/src/features/customer/ListingDetailPage.jsx`     |
+| `GET`    | `/api/reservations/mine`         | Lists customer reservations (runs lazy no-show)     | `server/src/controllers/customerController.js` | `client/src/features/customer/MyReservationsPage.jsx`    |
+| `POST`   | `/api/reservations/:id/cancel`   | Cancels reservation within cut-off & restores qty   | `server/src/controllers/customerController.js` | `client/src/features/customer/MyReservationsPage.jsx`    |
 
 ---
 
@@ -94,6 +99,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **Phase 4:** Added customer browse (`GET /api/listings`, `GET /api/listings/:id`) with distance/diet/category/Budget-picks filters, `payments.js` pay-at-counter interface, atomic `POST /api/reservations` with idempotency keys, `POST /api/reservations/:id/cancel` with cut-off & quantity restore, shared `useCountdownNow` hook, `CountdownChip` (threshold-only polite live region), `Modal`, lazy `MapView` (graceful fallback), QR pickup codes (`qrcode`), mobile bottom nav, and customer/a11y tests.
 - **Phase 3:** Added business profile + 14-digit FSSAI, verified-only listing creation (<30s defaults, templates, repeat yesterday's listing, pause/cancel/qty edit), Supabase Storage upload validation, Google Geocoding + Places Autocomplete + Gemini photo-to-draft with graceful fallback, reservation inbox, brute-force-protected pickup verification, and IDOR/validation/axe tests.
 - **Phase 2:** Added Supabase JWT verification middleware (`auth.js`), `requireRole` RBAC, Postgres-backed serverless rate limiter (`rateLimit.js`), `security_events` logging, `GET /api/auth/me`, `POST /api/auth/onboard`, `DELETE /api/account`, client `supabaseClient.js`, `AuthPage` (email, magic link, Google Sign-In, role, consent), `AccountPage`, UI primitives (`Input`, `Card`, `Badge`, `Toast`), and auth/RBAC/rate-limit/axe tests.
 - **Phase 1:** Added plain-SQL schema migrations (`001_initial_schema.sql`, `002_rls_policies.sql`, `003_functions.sql`), Hyderabad demo seed (`seed.sql`), `pg` pool + migration/seed runners, pure `pricing.js`, `freshness.js`, and `pickupCode.js` utilities with unit and RLS tests; updated default `GEMINI_MODEL` to `gemini-3.8-flash`.
@@ -350,3 +356,17 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 - **What they are:** Mobile-first `BusinessDashboardPage`, `BusinessProfileForm` (Places Autocomplete), `QuickListingForm` (<30s defaults, templates, photo draft), `Select`/`Skeleton` UI wrappers, and `jest-axe` tests.
 - **Why they exist:** Lets busy staff list surplus food in under 30 seconds and verify customer pickups.
+
+---
+
+### Phase 4 Customer Flow Files
+
+#### `server/src/data/customerData.js`, `server/src/services/{customerService,payments}.js`, `server/src/controllers/customerController.js`, & `server/src/routes/reservations.js`
+
+- **What they are:** Public nearby-deal browse (bounding-box + Haversine distance, server-enforced expiry/sold-out exclusion), pay-at-counter `payments.js` abstraction, atomic reservation creation with idempotency keys, and cut-off-checked cancellation.
+- **Why they exist:** Prevents overselling, isolates payment logic for future gateways, and never trusts client prices.
+
+#### `client/src/hooks/useCountdownNow.js`, `client/src/components/ui/{CountdownChip,Modal}.*`, `client/src/features/customer/*`, & `client/tests/CustomerFlow.test.jsx`
+
+- **What they are:** Single shared countdown timer hook (paused when hidden), accessible `CountdownChip` (threshold-only `aria-live`), `Modal`, `BrowsePage` (impact strip, Budget picks, mobile map/list toggle, desktop split layout), lazy `MapView` (graceful fallback), `ListingDetailPage` (FSSAI + Directions), `MyReservationsPage` (QR + text pickup code), and `jest-axe` tests.
+- **Why they exist:** Delivers a fast, mobile-first, accessible customer discovery and reservation experience.

@@ -15,9 +15,16 @@ export async function runMigrations(pool = getPool()) {
   const entries = await fs.readdir(MIGRATIONS_DIR);
   const sqlFiles = entries.filter((name) => name.endsWith('.sql')).sort();
 
-  for (const file of sqlFiles) {
-    const sql = await fs.readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
-    await pool.query(sql);
+  const client = await pool.connect();
+  try {
+    await client.query('SELECT pg_advisory_lock(742910)');
+    for (const file of sqlFiles) {
+      const sql = await fs.readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
+      await client.query(sql);
+    }
+  } finally {
+    await client.query('SELECT pg_advisory_unlock(742910)').catch(() => {});
+    client.release();
   }
 
   return sqlFiles;
