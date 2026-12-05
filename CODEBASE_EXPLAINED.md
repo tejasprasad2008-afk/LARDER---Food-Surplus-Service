@@ -44,7 +44,15 @@ foodapp/
 
 ## Database Map
 
-_Database tables, indexes, and RLS policies will be added in Phase 1 (`supabase/migrations/`)._
+All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
+
+- `profiles` (`id`, `role` [`customer`/`business`], `display_name`, `consent_accepted_at`, `created_at`) — 1:1 with Supabase Auth users.
+- `businesses` (`id`, `owner_id -> profiles.id`, `name`, `address`, `lat`, `lng`, `phone`, `fssai_number`, `verified`, `cancel_cutoff_minutes`, `created_at`) — indexed on `(lat, lng)`.
+- `listings` (`id`, `business_id -> businesses.id`, `title`, `description`, `category`, `diet_type`, `allergens[]`, `image_url`, `original_price`, `start_price`, `floor_price`, `quantity_total`, `quantity_left`, `made_at`, `best_before`, `drop_start`, `pickup_start`, `pickup_end`, `status`, `created_at`) — indexed on `(status, pickup_end)` and `(business_id, created_at)`.
+- `reservations` (`id`, `listing_id -> listings.id`, `customer_id -> profiles.id`, `quantity`, `price_locked`, `pickup_code`, `status`, `idempotency_key`, `created_at`, `collected_at`) — indexed on `(customer_id, created_at)` and `(listing_id, status)`.
+- `listing_templates` (`id`, `business_id -> businesses.id`, `name`, `payload`, `created_at`) — saved templates for <30s repeat listings.
+- `security_events` (`id`, `user_id -> profiles.id`, `type`, `meta`, `created_at`) — security audit log.
+- `rate_limits` (`key`, `window_start`, `count`) — Postgres-backed rate-limit counters for serverless routes.
 
 ---
 
@@ -64,12 +72,13 @@ _Database tables, indexes, and RLS policies will be added in Phase 1 (`supabase/
 | `VITE_GOOGLE_MAPS_API_KEY`  | Browser-restricted Google Maps JavaScript API key                    |
 | `GOOGLE_GEOCODING_API_KEY`  | Server-side Google Geocoding API key                                 |
 | `GEMINI_API_KEY`            | Server-side Google Gemini API key for photo-to-draft-listing         |
-| `GEMINI_MODEL`              | Gemini model name (default `gemini-2.0-flash`)                       |
+| `GEMINI_MODEL`              | Gemini model name (default `gemini-3.8-flash`)                       |
 
 ---
 
 ## Changelog
 
+- **Phase 1:** Added plain-SQL schema migrations (`001_initial_schema.sql`, `002_rls_policies.sql`, `003_functions.sql`), Hyderabad demo seed (`seed.sql`), `pg` pool + migration/seed runners, pure `pricing.js`, `freshness.js`, and `pickupCode.js` utilities with unit and RLS tests; updated default `GEMINI_MODEL` to `gemini-3.8-flash`.
 - **Phase 0:** Initialized git repository, monorepo skeleton (`client`, `server`, `api`), quality gates (ESLint, Prettier, Vitest, Husky, GitHub Actions CI, Gitleaks), `GET /api/health`, accessible client shell, `SCORECARD.md`, `PROBLEM_STATEMENT.md`, `AGENT_BRIEF.md`, and `docs/REQUIREMENTS_TRACE.md`.
 
 ---
@@ -199,6 +208,32 @@ _Database tables, indexes, and RLS policies will be added in Phase 1 (`supabase/
 
 - **What it is:** Vitest + Supertest tests for `GET /api/health`, 404 error shape, and `loadConfig` validation.
 - **Why it exists:** Verifies the server layer and error handling work from Phase 0.
+
+#### `server/src/db/pool.js`, `server/src/db/migrate.js`, `server/src/db/seed.js`
+
+- **What they are:** PostgreSQL connection pool (`pg`), SQL migration runner (`npm run db:migrate`), and Hyderabad demo seed runner (`npm run db:seed`).
+- **Why they exist:** Connect the Express API and tests to local Postgres or Supabase's pooled `DATABASE_URL` without keeping in-memory state.
+- **Connects to:** Reads `config.databaseUrl` from `server/src/config/env.js`; executes SQL files in `supabase/migrations/` and `supabase/seed.sql`.
+
+#### `server/src/utils/pricing.js` & `server/tests/pricing.test.js`
+
+- **What it is:** Shared pure function `computeCurrentPrice` that linearly drops price from `startPrice` at `dropStart` down to `floorPrice` at `pickupEnd`, plus unit tests.
+- **Why they exist:** Computes time-based price drops at request time so no background timers are needed.
+
+#### `server/src/utils/freshness.js` & `server/tests/freshness.test.js`
+
+- **What it is:** Shared pure functions `formatMadeAt` (IST 12-hour "Made today at ...") and `getFreshnessStatus` (`Fresh`, `Eat soon`, `Last call`, `Expired`), plus unit tests.
+- **Why they exist:** Gives customers clear, honest freshness labels without hardcoded dates.
+
+#### `server/src/utils/pickupCode.js` & `server/tests/pickupCode.test.js`
+
+- **What it is:** Cryptographically random 6-character pickup code generator (`crypto.randomInt`) excluding ambiguous characters (`0/O/1/I`), plus unit tests.
+- **Why they exist:** Ensures pickup codes are unpredictable and easy to read aloud at the counter.
+
+#### `supabase/migrations/001_initial_schema.sql`, `002_rls_policies.sql`, `003_functions.sql`, `supabase/seed.sql`, & `server/tests/db.test.js`
+
+- **What they are:** Plain-SQL schema, indexes, Row Level Security policies, lazy `mark_expired_no_shows()` function, 8 seeded Hyderabad businesses/listings, and integration tests verifying RLS.
+- **Why they exist:** Works identically on both Supabase and plain PostgreSQL (including CI) and proves RLS isolates user data.
 
 ---
 

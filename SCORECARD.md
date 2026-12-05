@@ -17,7 +17,7 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 | [x]    | Central error middleware with typed `AppError` + `asyncHandler` + consistent JSON error shape                      | `server/src/middleware/errorHandler.js`, `server/src/utils/AppError.js`, `server/src/middleware/asyncHandler.js` |
 | [~]    | Client organised by feature folders, single API client, custom hooks, shared constants                             | `client/src/services/apiClient.js`, `client/src/constants/strings.js` (feature folders in Phase 2+)              |
 | [x]    | Small functions (<= 40 lines), focused files (<= 300 lines), JSDoc on exported functions, no dead code/console.log | All Phase 0 source files                                                                                         |
-| [ ]    | Pure business logic (pricing, freshness, pickup code) in one shared, well-tested place                             | `server/src/utils/` (Phase 1+)                                                                                   |
+| [x]    | Pure business logic (pricing, freshness, pickup code) in one shared, well-tested place                             | `server/src/utils/pricing.js`, `freshness.js`, `pickupCode.js`                                                   |
 | [ ]    | Conventional commits, clear git history, complete `README.md`                                                      | `README.md`, `git log`                                                                                           |
 
 ## 2. Security
@@ -28,11 +28,11 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 | [ ]    | Postgres-backed rate limiting on auth, reservation, pickup-verify + brute-force protection | Phase 2+                                                                  |
 | [ ]    | Schema validation (`zod`) on params, query, body; parameterised queries only               | Phase 1+                                                                  |
 | [ ]    | Supabase JWT verification on protected routes + role & ownership checks (no IDOR) + tests  | Phase 2+                                                                  |
-| [ ]    | RLS enabled on every table + tested                                                        | Phase 1+                                                                  |
-| [ ]    | Service-role key server-only; `.env.example` placeholders only                             | `.env.example`                                                            |
+| [x]    | RLS enabled on every table + tested                                                        | `supabase/migrations/002_rls_policies.sql`, `server/tests/db.test.js`     |
+| [x]    | Service-role key server-only; `.env.example` placeholders only                             | `.env.example`                                                            |
 | [x]    | `gitleaks` in pre-commit and CI; `npm audit --audit-level=high` in CI; Dependabot config   | `.husky/pre-commit`, `.github/workflows/ci.yml`, `.github/dependabot.yml` |
 | [ ]    | Upload validation (type, size, bucket policies, safe filenames)                            | Phase 3                                                                   |
-| [ ]    | Cryptographically secure pickup codes (`crypto`)                                           | Phase 4                                                                   |
+| [x]    | Cryptographically secure pickup codes (`crypto`)                                           | `server/src/utils/pickupCode.js`                                          |
 | [x]    | No PII in logs; safe error messages                                                        | `server/src/middleware/errorHandler.js`                                   |
 | [ ]    | `SECURITY.md` threat model                                                                 | Phase 6                                                                   |
 
@@ -48,15 +48,15 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 
 ## 4. Testing
 
-| Status | Criterion                                                                         | Evidence                           |
-| ------ | --------------------------------------------------------------------------------- | ---------------------------------- |
-| [ ]    | Vitest (server & client), Supertest, React Testing Library, Playwright configured | `package.json`, `vitest.config.js` |
-| [ ]    | E2E journeys at mobile & desktop viewports                                        | Phase 5+                           |
-| [ ]    | Unit tests for pricing, freshness status, pickup-code generation                  | Phase 1 & Phase 4                  |
-| [ ]    | Concurrency test on last unit                                                     | Phase 5                            |
-| [ ]    | Permission, validation, and RLS policy tests                                      | Phase 1 & Phase 2+                 |
-| [ ]    | >= 80% line coverage on server services and utils reported in CI                  | `.github/workflows/ci.yml`         |
-| [ ]    | GitHub Actions runs lint, tests, build, audit, e2e on every push from clean clone | `.github/workflows/ci.yml`         |
+| Status | Criterion                                                                         | Evidence                                                                  |
+| ------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [ ]    | Vitest (server & client), Supertest, React Testing Library, Playwright configured | `package.json`, `vitest.config.js`                                        |
+| [ ]    | E2E journeys at mobile & desktop viewports                                        | Phase 5+                                                                  |
+| [x]    | Unit tests for pricing, freshness status, pickup-code generation                  | `server/tests/pricing.test.js`, `freshness.test.js`, `pickupCode.test.js` |
+| [ ]    | Concurrency test on last unit                                                     | Phase 5                                                                   |
+| [ ]    | Permission, validation, and RLS policy tests                                      | Phase 1 & Phase 2+                                                        |
+| [ ]    | >= 80% line coverage on server services and utils reported in CI                  | `.github/workflows/ci.yml`                                                |
+| [ ]    | GitHub Actions runs lint, tests, build, audit, e2e on every push from clean clone | `.github/workflows/ci.yml`                                                |
 
 ## 5. Accessibility (WCAG 2.2 AA)
 
