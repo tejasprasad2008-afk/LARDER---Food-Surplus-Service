@@ -17,20 +17,26 @@ describe('App shell', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders landing page with What We Do, Our Services, and impact strip', async () => {
+  it('renders 8-section landing page with hero, What We Do, Gallery, Plans, Testimonials, Contact', async () => {
     render(<App />);
 
+    expect(
+      screen.getByRole('heading', { name: /Good food rescued before closing time/i })
+    ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /What We Do/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Our Services/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /What You Can Rescue/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Simple Plans/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Across Hyderabad/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Get in Touch/i })).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText(/42/)).toBeInTheDocument();
+      expect(screen.getByText('42')).toBeInTheDocument();
     });
   });
 
   it('has no accessibility violations', async () => {
     const { container } = render(<App />);
     await waitFor(() => {
-      expect(screen.getByText(/meals rescued/i)).toBeInTheDocument();
+      expect(screen.getByText('42')).toBeInTheDocument();
     });
 
     const results = await axe(container);

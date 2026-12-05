@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="Local Surplus Marketplace Hyderabad food showcase">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141314"/>
+      <stop offset="65%" stop-color="#1e2436"/>
+      <stop offset="100%" stop-color="#2e5bff" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="560" fill="url(#bg)"/>
+  <circle cx="930" cy="280" r="190" fill="#2e5bff" opacity="0.22"/>
+  <circle cx="930" cy="280" r="130" fill="#fcfcfd" opacity="0.08"/>
+  <rect x="770" y="160" width="320" height="240" rx="16" fill="#fcfcfd" opacity="0.96"/>
+  <rect x="800" y="192" width="140" height="18" rx="9" fill="#2e5bff"/>
+  <rect x="800" y="228" width="240" height="14" rx="7" fill="#201f20" opacity="0.85"/>
+  <rect x="800" y="254" width="180" height="12" rx="6" fill="#606060" opacity="0.6"/>
+  <rect x="800" y="294" width="110" height="36" rx="18" fill="#2e5bff"/>
+  <text x="855" y="317" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#fcfcfd">₹99</text>
+  <rect x="926" y="294" width="134" height="36" rx="18" fill="#f7f6f6" stroke="#e0e0df"/>
+  <text x="993" y="317" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#201f20">Pickup Today</text>
+  <rect x="800" y="352" width="260" height="12" rx="6" fill="#e0e0df"/>
+</svg>

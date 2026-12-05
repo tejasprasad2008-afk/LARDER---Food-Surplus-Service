@@ -3,7 +3,6 @@ import { MemoryRouter } from 'react-router-dom';
 import { axe } from 'jest-axe';
 import { ListingCard } from '../src/features/customer/ListingCard.jsx';
 import { CountdownChip } from '../src/components/ui/CountdownChip.jsx';
-import { HeroSlider } from '../src/features/customer/HeroSlider.jsx';
 import { LocationPage } from '../src/features/customer/LocationPage.jsx';
 
 describe('Customer UI components', () => {
@@ -49,23 +48,6 @@ describe('Customer UI components', () => {
     );
 
     expect(screen.getByText(/Sourdough: 15 minutes remaining/i)).toBeInTheDocument();
-    const results = await axe(container);
-    expect(results).toHaveNoViolations();
-  });
-
-  it('renders HeroSlider with slide controls and zero axe violations', async () => {
-    const { container } = render(
-      <MemoryRouter>
-        <HeroSlider />
-      </MemoryRouter>
-    );
-
-    expect(screen.getByRole('link', { name: /Browse Deals/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Slide 1/i })).toHaveAttribute(
-      'aria-current',
-      'true'
-    );
-
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
