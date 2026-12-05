@@ -15,6 +15,7 @@ import {
   repeatBusinessListing,
   updateBusinessListing,
 } from '../services/businessListingService.js';
+import { getBusinessAnalytics } from '../services/analyticsService.js';
 
 /** GET /api/business/me */
 export async function getBusinessMe(req, res) {
@@ -110,4 +111,10 @@ export async function getReservations(req, res) {
 export async function postVerifyPickup(req, res) {
   const reservation = await verifyPickupCode({ ownerId: req.user.id, body: req.body });
   res.status(200).json({ success: true, data: { reservation } });
+}
+
+/** GET /api/business/analytics */
+export async function getAnalytics(req, res) {
+  const analytics = await getBusinessAnalytics({ ownerId: req.user.id, query: req.query });
+  res.status(200).json({ success: true, data: analytics });
 }

@@ -60,6 +60,7 @@ foodapp/
 | `POST`   | `/api/reservations`              | Atomically reserves quantity with idempotency key   | `server/src/controllers/customerController.js` | `client/src/features/customer/ListingDetailPage.jsx`     |
 | `GET`    | `/api/reservations/mine`         | Lists customer reservations (runs lazy no-show)     | `server/src/controllers/customerController.js` | `client/src/features/customer/MyReservationsPage.jsx`    |
 | `POST`   | `/api/reservations/:id/cancel`   | Cancels reservation within cut-off & restores qty   | `server/src/controllers/customerController.js` | `client/src/features/customer/MyReservationsPage.jsx`    |
+| `GET`    | `/api/business/analytics`        | Sales, sell-through, no-show & waste-avoided trend  | `server/src/controllers/businessController.js` | `client/src/features/business/AnalyticsPanel.jsx`        |
 
 ---
 
@@ -99,6 +100,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **Phase 5:** Added `GET /api/business/analytics` (`analyticsData.js`, `analyticsService.js`), lazy-loaded `AnalyticsPanel.jsx` with SVG bar chart + accessible table, 5-way simultaneous last-unit concurrency test (`concurrency.test.js`), lazy no-show & analytics test (`analytics.test.js`), and Playwright E2E + `@axe-core/playwright` suite (`e2e/marketplace.spec.js`).
 - **Phase 4:** Added customer browse (`GET /api/listings`, `GET /api/listings/:id`) with distance/diet/category/Budget-picks filters, `payments.js` pay-at-counter interface, atomic `POST /api/reservations` with idempotency keys, `POST /api/reservations/:id/cancel` with cut-off & quantity restore, shared `useCountdownNow` hook, `CountdownChip` (threshold-only polite live region), `Modal`, lazy `MapView` (graceful fallback), QR pickup codes (`qrcode`), mobile bottom nav, and customer/a11y tests.
 - **Phase 3:** Added business profile + 14-digit FSSAI, verified-only listing creation (<30s defaults, templates, repeat yesterday's listing, pause/cancel/qty edit), Supabase Storage upload validation, Google Geocoding + Places Autocomplete + Gemini photo-to-draft with graceful fallback, reservation inbox, brute-force-protected pickup verification, and IDOR/validation/axe tests.
 - **Phase 2:** Added Supabase JWT verification middleware (`auth.js`), `requireRole` RBAC, Postgres-backed serverless rate limiter (`rateLimit.js`), `security_events` logging, `GET /api/auth/me`, `POST /api/auth/onboard`, `DELETE /api/account`, client `supabaseClient.js`, `AuthPage` (email, magic link, Google Sign-In, role, consent), `AccountPage`, UI primitives (`Input`, `Card`, `Badge`, `Toast`), and auth/RBAC/rate-limit/axe tests.
@@ -370,3 +372,22 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 - **What they are:** Single shared countdown timer hook (paused when hidden), accessible `CountdownChip` (threshold-only `aria-live`), `Modal`, `HeroSlider` (split-word WAAPI slider adapted for Hyderabad surplus food), `BrowsePage` (impact strip, Budget picks, mobile map/list toggle, desktop split layout), lazy `MapView` (graceful fallback), `ListingDetailPage` (FSSAI + Directions), `MyReservationsPage` (QR + text pickup code), and `jest-axe` tests.
 - **Why they exist:** Delivers a fast, mobile-first, accessible customer discovery and reservation experience.
+
+---
+
+### Phase 5 Analytics, Concurrency & E2E Files
+
+#### `server/src/data/analyticsData.js`, `server/src/services/analyticsService.js`, & `server/tests/analytics.test.js`
+
+- **What they are:** SQL aggregation queries and service for business analytics (items rescued, revenue, original value recovered, sell-through, no-show rate, best-sellers, daily/weekly trend) plus tests verifying lazy `mark_expired_no_shows()`.
+- **Why they exist:** Gives businesses clear visibility into revenue and food waste avoided without background timers.
+
+#### `client/src/features/business/AnalyticsPanel.jsx`
+
+- **What it is:** Lazy-loaded analytics tab with date-range pickers, metric cards, SVG bar chart, and an accessible HTML table.
+- **Why it exists:** Keeps the initial JS bundle small while giving businesses readable charts.
+
+#### `server/tests/concurrency.test.js`, `playwright.config.js`, & `e2e/marketplace.spec.js`
+
+- **What they are:** 5-way simultaneous last-unit reservation race test and Playwright E2E + `@axe-core/playwright` mobile/desktop accessibility checks.
+- **Why they exist:** Proves zero overselling under concurrency and end-to-end accessibility.
