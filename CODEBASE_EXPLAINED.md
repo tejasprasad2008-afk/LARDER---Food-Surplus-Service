@@ -368,5 +368,5 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 #### `client/src/hooks/useCountdownNow.js`, `client/src/components/ui/{CountdownChip,Modal}.*`, `client/src/features/customer/*`, & `client/tests/CustomerFlow.test.jsx`
 
-- **What they are:** Single shared countdown timer hook (paused when hidden), accessible `CountdownChip` (threshold-only `aria-live`), `Modal`, `BrowsePage` (impact strip, Budget picks, mobile map/list toggle, desktop split layout), lazy `MapView` (graceful fallback), `ListingDetailPage` (FSSAI + Directions), `MyReservationsPage` (QR + text pickup code), and `jest-axe` tests.
+- **What they are:** Single shared countdown timer hook (paused when hidden), accessible `CountdownChip` (threshold-only `aria-live`), `Modal`, `HeroSlider` (split-word WAAPI slider adapted for Hyderabad surplus food), `BrowsePage` (impact strip, Budget picks, mobile map/list toggle, desktop split layout), lazy `MapView` (graceful fallback), `ListingDetailPage` (FSSAI + Directions), `MyReservationsPage` (QR + text pickup code), and `jest-axe` tests.
 - **Why they exist:** Delivers a fast, mobile-first, accessible customer discovery and reservation experience.
