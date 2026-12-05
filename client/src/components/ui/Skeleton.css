@@ -1,0 +1,17 @@
+.ui-skeleton {
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-md);
+  min-height: 1.25rem;
+  width: 100%;
+  animation: ui-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes ui-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}

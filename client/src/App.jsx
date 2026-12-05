@@ -6,6 +6,7 @@ import { Button } from './components/ui/Button.jsx';
 import { useAuth } from './features/auth/useAuth.js';
 import { AuthPage } from './features/auth/AuthPage.jsx';
 import { AccountPage } from './features/auth/AccountPage.jsx';
+import { BusinessDashboardPage } from './features/business/BusinessDashboardPage.jsx';
 
 /**
  * Home placeholder page rendered during Phase 0 setup.
@@ -61,6 +62,9 @@ export function App() {
               <Link to="/">{STRINGS.appName}</Link> · {STRINGS.cityLabel}
             </div>
             <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
+              {auth.user && auth.profile?.role === 'business' ? (
+                <Link to="/business">Business</Link>
+              ) : null}
               {auth.user ? <Link to="/account">Account</Link> : <Link to="/auth">Sign in</Link>}
             </div>
           </nav>
@@ -70,6 +74,7 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/auth" element={<AuthPage onSuccess={auth.refreshProfile} />} />
             <Route path="/account" element={<AccountPage auth={auth} />} />
+            <Route path="/business" element={<BusinessDashboardPage auth={auth} />} />
           </Routes>
         </main>
         <footer className="app-footer">{STRINGS.footerNote}</footer>
