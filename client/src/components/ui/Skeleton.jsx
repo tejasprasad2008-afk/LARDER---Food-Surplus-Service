@@ -1,5 +1,3 @@
-import './Skeleton.css';
-
 /**
  * Accessible loading placeholder block.
  * @param {object} props
@@ -8,7 +6,7 @@ import './Skeleton.css';
 export function Skeleton({ height = '80px', className = '' }) {
   return (
     <div
-      className={`ui-skeleton ${className}`.trim()}
+      className={`w-full animate-pulse rounded-2xl bg-slate-200 ${className}`.trim()}
       style={{ height }}
       role="status"
       aria-busy="true"

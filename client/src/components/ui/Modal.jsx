@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { X } from 'lucide-react';
 import { Button } from './Button.jsx';
-import './Modal.css';
 
 /**
  * Accessible modal dialog that traps focus, closes on Escape, and restores focus.
@@ -31,18 +31,19 @@ export function Modal({ open, title, onClose, children }) {
   if (!open) return null;
 
   return (
-    <div className="ui-modal-backdrop">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
       <div
         ref={dialogRef}
-        className="ui-modal-dialog"
+        className="w-full max-w-lg rounded-2xl bg-white p-6 text-slate-900 shadow-xl"
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2>{title}</h2>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-bold">{title}</h2>
           <Button variant="secondary" onClick={onClose} aria-label="Close modal">
+            <X className="h-4 w-4" />
             Close
           </Button>
         </div>

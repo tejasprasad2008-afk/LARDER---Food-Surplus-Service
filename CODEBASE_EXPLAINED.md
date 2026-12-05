@@ -268,8 +268,8 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 #### `client/package.json` & `client/vite.config.js`
 
-- **What they are:** Frontend dependencies (`react`, `react-dom`, `react-router-dom`) and Vite dev proxy (`/api` -> `http://localhost:4000`).
-- **Why they exist:** Enables fast local React development without CORS issues.
+- **What they are:** Frontend dependencies (`react`, `react-dom`, `react-router-dom`, `tailwindcss`, `@tailwindcss/vite`, `lucide-react`, `qrcode`, `@supabase/supabase-js`) and Vite dev proxy (`/api` -> `http://localhost:4000`).
+- **Why they exist:** Provides Tailwind CSS utility styling, Lucide icons, and fast local React development without CORS issues.
 
 #### `client/index.html`
 

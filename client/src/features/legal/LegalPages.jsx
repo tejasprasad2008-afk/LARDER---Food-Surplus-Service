@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Card } from '../../components/ui/Card.jsx';
 
@@ -50,17 +51,25 @@ export function LegalPage({ docKey }) {
   const doc = LEGAL_CONTENT[docKey] || LEGAL_CONTENT.privacy;
 
   return (
-    <section aria-labelledby="legal-heading">
-      <p>
-        <Link to="/">← Back to deals</Link>
-      </p>
-      <Card>
-        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-          <h1 id="legal-heading">{doc.title}</h1>
+    <section className="mx-auto max-w-2xl space-y-4" aria-labelledby="legal-heading">
+      <Link
+        className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-emerald-800 hover:underline"
+        to="/"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Back to home
+      </Link>
+      <Card className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 id="legal-heading" className="text-2xl font-extrabold text-slate-900">
+            {doc.title}
+          </h1>
           <Badge tone="warning">Draft — Needs legal review</Badge>
         </div>
         {doc.body.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+          <p key={paragraph} className="text-sm leading-relaxed text-slate-700">
+            {paragraph}
+          </p>
         ))}
       </Card>
     </section>
