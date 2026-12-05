@@ -14,7 +14,8 @@ export function getSupabaseAdmin() {
   }
 
   if (!adminClient) {
-    adminClient = createClient(config.supabaseUrl, config.supabaseServiceRoleKey, {
+    const originUrl = new URL(config.supabaseUrl).origin;
+    adminClient = createClient(originUrl, config.supabaseServiceRoleKey, {
       auth: {
         autoRefreshToken: false,
         persistSession: false,
