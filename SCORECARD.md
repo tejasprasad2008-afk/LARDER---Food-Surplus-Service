@@ -42,7 +42,7 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | [ ]    | DB indexes (location, `(status, pickup_end)`, reservations by customer/business), no N+1, column selection, pagination, `EXPLAIN` in `docs/PERFORMANCE.md` | Phase 1 & Phase 6                                                                |
 | [x]    | Gzip/brotli compression, short-TTL cache headers on public listings, idempotency keys on reservations                                                      | `server/src/app.js`, `controllers/customerController.js`, `data/customerData.js` |
-| [~]    | Client route-level code splitting, lazy-loaded map & charts, lazy images, debounced filters                                                                | `client/src/App.jsx`, `BrowsePage.jsx`, `ListingCard.jsx` (charts in Phase 5)    |
+| [x]    | Client route-level code splitting, lazy-loaded map & charts, lazy images, debounced filters                                                                | `client/src/App.jsx`, `BrowsePage.jsx`, `AnalyticsPanel.jsx`, `ListingCard.jsx`  |
 | [x]    | Single shared countdown ticking hook (paused when hidden)                                                                                                  | `client/src/hooks/useCountdownNow.js`                                            |
 | [ ]    | Initial JS <= 200 KB gzipped (excluding map); Lighthouse mobile perf >= 90 in `docs/PERFORMANCE.md`                                                        | Phase 6                                                                          |
 
@@ -50,11 +50,11 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 
 | Status | Criterion                                                                         | Evidence                                                                  |
 | ------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [ ]    | Vitest (server & client), Supertest, React Testing Library, Playwright configured | `package.json`, `vitest.config.js`                                        |
-| [ ]    | E2E journeys at mobile & desktop viewports                                        | Phase 5+                                                                  |
+| [x]    | Vitest (server & client), Supertest, React Testing Library, Playwright configured | `package.json`, `vitest.config.js`, `playwright.config.js`                |
+| [~]    | E2E journeys at mobile & desktop viewports                                        | `e2e/marketplace.spec.js` (full journey + axe scan)                       |
 | [x]    | Unit tests for pricing, freshness status, pickup-code generation                  | `server/tests/pricing.test.js`, `freshness.test.js`, `pickupCode.test.js` |
-| [ ]    | Concurrency test on last unit                                                     | Phase 5                                                                   |
-| [ ]    | Permission, validation, and RLS policy tests                                      | Phase 1 & Phase 2+                                                        |
+| [x]    | Concurrency test on last unit                                                     | `server/tests/concurrency.test.js`                                        |
+| [x]    | Permission, validation, and RLS policy tests                                      | `server/tests/{auth,business,customer,db}.test.js`                        |
 | [ ]    | >= 80% line coverage on server services and utils reported in CI                  | `.github/workflows/ci.yml`                                                |
 | [ ]    | GitHub Actions runs lint, tests, build, audit, e2e on every push from clean clone | `.github/workflows/ci.yml`                                                |
 
@@ -86,10 +86,10 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 
 ## 7. Problem Statement Alignment
 
-| Status | Criterion                                                                                                                      | Evidence                                |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| [x]    | `PROBLEM_STATEMENT.md` with original brief verbatim                                                                            | `PROBLEM_STATEMENT.md`                  |
-| [~]    | `docs/REQUIREMENTS_TRACE.md` mapping every line of brief                                                                       | `docs/REQUIREMENTS_TRACE.md`            |
-| [x]    | `README.md` opens with problem, users, solution, and industries (FoodTech, RetailTech, Sustainability)                         | `README.md`                             |
-| [~]    | Marketing angle visible in UI ("meals rescued" impact strip, "Budget picks" filter/lowest-price sort, waste avoided analytics) | `BrowsePage.jsx` (analytics in Phase 5) |
-| [ ]    | `docs/DEMO.md` with seeded demo accounts & full journey                                                                        | Phase 6                                 |
+| Status | Criterion                                                                                                                      | Evidence                               |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| [x]    | `PROBLEM_STATEMENT.md` with original brief verbatim                                                                            | `PROBLEM_STATEMENT.md`                 |
+| [~]    | `docs/REQUIREMENTS_TRACE.md` mapping every line of brief                                                                       | `docs/REQUIREMENTS_TRACE.md`           |
+| [x]    | `README.md` opens with problem, users, solution, and industries (FoodTech, RetailTech, Sustainability)                         | `README.md`                            |
+| [x]    | Marketing angle visible in UI ("meals rescued" impact strip, "Budget picks" filter/lowest-price sort, waste avoided analytics) | `BrowsePage.jsx`, `AnalyticsPanel.jsx` |
+| [ ]    | `docs/DEMO.md` with seeded demo accounts & full journey                                                                        | Phase 6                                |

@@ -1,5 +1,6 @@
 import express, { Router } from 'express';
 import {
+  getAnalytics,
   getBusinessListings,
   getBusinessMe,
   getReservations,
@@ -24,6 +25,7 @@ router.get('/listings', asyncHandler(getBusinessListings));
 router.get('/templates', asyncHandler(getTemplates));
 router.post('/templates', asyncHandler(postTemplate));
 router.get('/reservations', asyncHandler(getReservations));
+router.get('/analytics', asyncHandler(getAnalytics));
 
 router.post(
   '/upload',

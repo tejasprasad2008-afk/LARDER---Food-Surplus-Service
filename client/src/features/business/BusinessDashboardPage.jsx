@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../../services/apiClient.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -9,6 +9,8 @@ import { Toast } from '../../components/ui/Toast.jsx';
 import { BusinessProfileForm } from './BusinessProfileForm.jsx';
 import { QuickListingForm } from './QuickListingForm.jsx';
 import './BusinessDashboard.css';
+
+const AnalyticsPanel = lazy(() => import('./AnalyticsPanel.jsx'));
 
 /**
  * Mobile-first Business Dashboard: listings, <30s creation, inbox/pickup verification, profile.
@@ -148,6 +150,12 @@ export function BusinessDashboardPage({ auth }) {
           Inbox & Pickup
         </Button>
         <Button
+          variant={tab === 'analytics' ? 'primary' : 'secondary'}
+          onClick={() => setTab('analytics')}
+        >
+          Analytics
+        </Button>
+        <Button
           variant={tab === 'profile' ? 'primary' : 'secondary'}
           onClick={() => setTab('profile')}
         >
@@ -159,6 +167,12 @@ export function BusinessDashboardPage({ auth }) {
       <Toast tone="success">{status}</Toast>
 
       {loading ? <Skeleton height="160px" /> : null}
+
+      {!loading && tab === 'analytics' ? (
+        <Suspense fallback={<Skeleton height="200px" />}>
+          <AnalyticsPanel token={auth.accessToken} />
+        </Suspense>
+      ) : null}
 
       {!loading && tab === 'profile' ? (
         <BusinessProfileForm token={auth.accessToken} business={business} onSaved={setBusiness} />
