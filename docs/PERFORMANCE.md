@@ -25,7 +25,7 @@ Execution Time: 0.192 ms
 
 Observed Vite production build (`npm run build`):
 
-- **Initial JS (`index-*.js`):** `89.31 kB` gzipped (well under the 200 KB budget).
+- **Initial JS (`index-*.js`):** `153.04 kB` gzipped (under the 200 KB budget).
 - **Lazy-loaded route/feature chunks:**
   - `MapView`: `0.59 kB` gzipped
   - `AnalyticsPanel`: `1.41 kB` gzipped

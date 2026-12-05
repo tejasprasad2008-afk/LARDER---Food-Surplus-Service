@@ -1,13 +1,13 @@
 # Local Surplus Marketplace
 
-A mobile-first marketplace where local bakeries, cafés, and restaurants in Hyderabad sell surplus food at discounted prices before closing — **reducing food waste and helping people get good food cheaply.**
+A marketplace where local bakeries, cafés, and restaurants in Hyderabad sell surplus food at discounted prices before closing — **reducing food waste and helping people get good food cheaply.**
 
 **Industries:** FoodTech · RetailTech · Sustainability
 
 ## Users & How It Works
 
-- **Businesses (bakeries, cafés, restaurants):** List end-of-day surplus food in under 30 seconds, manage live quantities, verify customer pickup codes, and track sales and waste avoided.
-- **Customers (students, young professionals, price-conscious diners):** Discover nearby deals on a map or distance-sorted list, filter by diet and budget, reserve for pay-at-counter pickup, and collect within the pickup window.
+- **Businesses (bakeries, cafés, restaurants):** Verify with a 14-digit FSSAI number, publish surplus items in under 30 seconds (with templates, category best-before defaults, and optional Gemini photo-to-draft), repeat yesterday's listing, verify 6-character customer pickup codes, and track sales and waste avoided.
+- **Customers (students, young professionals, price-conscious diners):** Check their area (defaulting to Gachibowli), discover nearby deals on a distance-sorted list or map, filter by diet, category, and **Budget picks**, reserve atomically for pay-at-counter pickup, and collect with a QR code.
 
 ## Architecture
 
@@ -15,11 +15,11 @@ A mobile-first marketplace where local bakeries, cafés, and restaurants in Hyde
 +-------------------+        HTTPS / JSON        +----------------------+
 |  React + Vite     |  ----------------------->  |  Express API         |
 |  (/client)        |                            |  (/server)           |
-|  - Mobile-first   |  <-----------------------  |  - Vercel (/api)     |
-|  - Supabase Auth  |                            |  - Layered:          |
-+-------------------+                            |    routes->ctrl->    |
-                                                 |    service->data     |
-                                                 +----------+-----------+
+|  - Host Grotesk   |  <-----------------------  |  - Vercel (/api)     |
+|  - Tailwind +     |                            |  - Layered:          |
+|    Lucide Icons   |                            |    routes->ctrl->    |
+|  - Supabase Auth  |                            |    service->data     |
++-------------------+                            +----------+-----------+
                                                             |
                                                             v
                                                  +----------------------+
@@ -30,38 +30,51 @@ A mobile-first marketplace where local bakeries, cafés, and restaurants in Hyde
 
 ## Folder Map
 
-- `client/` — React + Vite frontend (feature folders, `src/components/ui/`, `src/styles/tokens.css`).
-- `server/` — Node.js + Express backend (layered: `routes/`, `controllers/`, `services/`, `data/`, `utils/`, `middleware/`, `config/`).
+- `client/` — React + Vite frontend (`src/features/`, `src/components/ui/`, `src/hooks/`, `src/services/`, `public/images/`).
+- `server/` — Node.js + Express API (`routes/`, `controllers/`, `services/`, `data/`, `utils/`, `middleware/`, `config/`, `db/`).
 - `api/` — Thin Vercel serverless wrapper (`api/index.js`) exporting the Express app.
-- `supabase/` — Plain-SQL migrations, Row Level Security policies, and Hyderabad demo seed data.
-- `docs/` — Traceability matrix, performance notes, accessibility checklist, Google services docs, demo script.
+- `supabase/` — Plain-SQL migrations (`001_initial_schema.sql`, `002_rls_policies.sql`, `003_functions.sql`) and Hyderabad demo seed (`seed.sql`).
+- `e2e/` — Playwright + `@axe-core/playwright` mobile and desktop accessibility tests.
+- `docs/` — `REQUIREMENTS_TRACE.md`, `PERFORMANCE.md`, `ACCESSIBILITY.md`, `GOOGLE_SERVICES.md`, `DEMO.md`.
 
-## Getting Started (Local)
+## Run Locally (One Command After Env Setup)
 
-1. **Install dependencies:**
+1. **Install & configure:**
    ```bash
    npm install
-   ```
-2. **Set up environment variables:**
-   ```bash
    cp .env.example .env
+   # Fill in DATABASE_URL and Supabase keys in .env
+   npm run db:migrate && npm run db:seed
    ```
-3. **Run in development (client + server):**
+2. **Start client & API:**
    ```bash
    npm run dev
    ```
    - Frontend: `http://localhost:5173`
    - API Health: `http://localhost:4000/api/health`
 
-## Scripts
+## Test & Quality Scripts
 
-- `npm run dev` — Run client and server concurrently.
-- `npm run build` — Build the client for production (`client/dist`).
-- `npm run lint` — Run ESLint across the repo (zero warnings allowed).
+- `npm run lint` — Run ESLint (flat config + `jsx-a11y`, 0 warnings).
 - `npm run format:check` — Verify Prettier formatting.
-- `npm test` — Run all Vitest server and client tests.
-- `npm run test:coverage` — Run tests with coverage report.
+- `npm test` — Run all Vitest server & client unit/integration/axe tests.
+- `npm run test:coverage` — Run Vitest with V8 line coverage report.
+- `npm run test:e2e` — Run Playwright E2E + `@axe-core/playwright` checks (requires `npx playwright install chromium`).
+- `npm run build` — Build production bundle in `client/dist/`.
 
-## Deployment (Vercel)
+## Deploy to Production (Vercel + Supabase)
 
-`vercel.json` routes `/api/*` to `api/index.js` and serves the built React app from `client/dist` for all other routes.
+1. **Database (Supabase Mumbai `ap-south-1`):**
+   - Run `supabase/migrations/001_initial_schema.sql`, `002_rls_policies.sql`, and `003_functions.sql` (or `DATABASE_URL=<pooled-uri> npm run db:migrate && npm run db:seed`).
+   - In **Supabase Auth → Providers**, enable Email/Password, Magic Link, and Google OAuth, and add your Vercel domain to **URL Configuration → Redirect URLs**.
+   - Create a public Storage bucket named `listing-photos` for indicative food photos.
+2. **Vercel:**
+   - Import the GitHub repository into Vercel (`vercel.json` automatically builds `client/` and routes `/api/*` to `api/index.js`).
+   - Set these Environment Variables in Vercel Project Settings:
+     - `NODE_ENV=production`
+     - `CORS_ORIGINS=https://your-app.vercel.app`
+     - `DATABASE_URL` (Supabase Transaction Pooler URI, port `6543`)
+     - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server-only)
+     - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+     - Optional Google Services: `VITE_GOOGLE_MAPS_API_KEY`, `GOOGLE_GEOCODING_API_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-3.8-flash`
+   - Deploy from `main` (`vercel --prod` or GitHub auto-deploy).

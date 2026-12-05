@@ -18,23 +18,23 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 | [x]    | Client organised by feature folders, single API client, custom hooks, shared constants                             | `client/src/features/auth/`, `services/apiClient.js`, `constants/strings.js`                                     |
 | [x]    | Small functions (<= 40 lines), focused files (<= 300 lines), JSDoc on exported functions, no dead code/console.log | All Phase 0 source files                                                                                         |
 | [x]    | Pure business logic (pricing, freshness, pickup code) in one shared, well-tested place                             | `server/src/utils/pricing.js`, `freshness.js`, `pickupCode.js`                                                   |
-| [ ]    | Conventional commits, clear git history, complete `README.md`                                                      | `README.md`, `git log`                                                                                           |
+| [x]    | Conventional commits, clear git history, complete `README.md`                                                      | `README.md`, `git log`                                                                                           |
 
 ## 2. Security
 
-| Status | Criterion                                                                                  | Evidence                                                                     |
-| ------ | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| [x]    | `helmet` with sensible CSP, CORS allowlist from env, request body size limits              | `server/src/app.js`                                                          |
-| [x]    | Postgres-backed rate limiting on auth, reservation, pickup-verify + brute-force protection | `server/src/middleware/rateLimit.js`, `routes/{auth,pickup,reservations}.js` |
-| [x]    | Schema validation (`zod`) on params, query, body; parameterised queries only               | `server/src/services/{auth,business,businessListing,customer}Service.js`     |
-| [x]    | Supabase JWT verification on protected routes + role & ownership checks (no IDOR) + tests  | `server/src/middleware/auth.js`, `server/tests/{auth,business}.test.js`      |
-| [x]    | RLS enabled on every table + tested                                                        | `supabase/migrations/002_rls_policies.sql`, `server/tests/db.test.js`        |
-| [x]    | Service-role key server-only; `.env.example` placeholders only                             | `.env.example`                                                               |
-| [x]    | `gitleaks` in pre-commit and CI; `npm audit --audit-level=high` in CI; Dependabot config   | `.husky/pre-commit`, `.github/workflows/ci.yml`, `.github/dependabot.yml`    |
-| [x]    | Upload validation (type, size, bucket policies, safe filenames)                            | `server/src/services/businessService.js`, `server/tests/business.test.js`    |
-| [x]    | Cryptographically secure pickup codes (`crypto`)                                           | `server/src/utils/pickupCode.js`                                             |
-| [x]    | No PII in logs; safe error messages                                                        | `server/src/middleware/errorHandler.js`                                      |
-| [x]    | `SECURITY.md` threat model                                                                 | `SECURITY.md`                                                                |
+| Status | Criterion                                                                                  | Evidence                                                                                                          |
+| ------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| [x]    | `helmet` with sensible CSP, CORS allowlist from env, request body size limits              | `server/src/app.js`                                                                                               |
+| [x]    | Postgres-backed rate limiting on auth, reservation, pickup-verify + brute-force protection | `server/src/middleware/rateLimit.js`, `routes/{auth,pickup,reservations}.js`                                      |
+| [x]    | Schema validation (`zod`) on params, query, body; parameterised queries only               | `server/src/services/{auth,business,businessListing,customer}Service.js`                                          |
+| [x]    | Supabase JWT verification on protected routes + role & ownership checks (no IDOR) + tests  | `server/src/middleware/auth.js`, `server/tests/{auth,business}.test.js`                                           |
+| [x]    | RLS enabled on every table + tested                                                        | `supabase/migrations/002_rls_policies.sql`, `server/tests/db.test.js`                                             |
+| [x]    | Service-role key server-only; `.env.example` placeholders only                             | `.env.example`                                                                                                    |
+| [~]    | `gitleaks` in pre-commit and CI; `npm audit --audit-level=high` in CI; Dependabot config   | `.husky/pre-commit`, `.github/workflows/ci.yml` (`gitleaks` 0 leaks; `npm audit` flags `zod` & `vitest/tinypool`) |
+| [x]    | Upload validation (type, size, bucket policies, safe filenames)                            | `server/src/services/businessService.js`, `server/tests/business.test.js`                                         |
+| [x]    | Cryptographically secure pickup codes (`crypto`)                                           | `server/src/utils/pickupCode.js`                                                                                  |
+| [x]    | No PII in logs; safe error messages                                                        | `server/src/middleware/errorHandler.js`                                                                           |
+| [x]    | `SECURITY.md` threat model                                                                 | `SECURITY.md`                                                                                                     |
 
 ## 3. Efficiency
 
@@ -55,8 +55,8 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 | [x]    | Unit tests for pricing, freshness status, pickup-code generation                  | `server/tests/pricing.test.js`, `freshness.test.js`, `pickupCode.test.js` |
 | [x]    | Concurrency test on last unit                                                     | `server/tests/concurrency.test.js`                                        |
 | [x]    | Permission, validation, and RLS policy tests                                      | `server/tests/{auth,business,customer,db}.test.js`                        |
-| [ ]    | >= 80% line coverage on server services and utils reported in CI                  | `.github/workflows/ci.yml`                                                |
-| [ ]    | GitHub Actions runs lint, tests, build, audit, e2e on every push from clean clone | `.github/workflows/ci.yml`                                                |
+| [~]    | >= 80% line coverage on server services and utils reported in CI                  | `.github/workflows/ci.yml` (`utils` 95.45%; `services` ~78.4%)            |
+| [x]    | GitHub Actions runs lint, tests, build, audit, e2e on every push from clean clone | `.github/workflows/ci.yml`                                                |
 
 ## 5. Accessibility (WCAG 2.2 AA)
 
@@ -89,7 +89,7 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 | Status | Criterion                                                                                                                      | Evidence                               |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
 | [x]    | `PROBLEM_STATEMENT.md` with original brief verbatim                                                                            | `PROBLEM_STATEMENT.md`                 |
-| [~]    | `docs/REQUIREMENTS_TRACE.md` mapping every line of brief                                                                       | `docs/REQUIREMENTS_TRACE.md`           |
+| [x]    | `docs/REQUIREMENTS_TRACE.md` mapping every line of brief                                                                       | `docs/REQUIREMENTS_TRACE.md`           |
 | [x]    | `README.md` opens with problem, users, solution, and industries (FoodTech, RetailTech, Sustainability)                         | `README.md`                            |
 | [x]    | Marketing angle visible in UI ("meals rescued" impact strip, "Budget picks" filter/lowest-price sort, waste avoided analytics) | `BrowsePage.jsx`, `AnalyticsPanel.jsx` |
 | [x]    | `docs/DEMO.md` with seeded demo accounts & full journey                                                                        | `docs/DEMO.md`                         |
