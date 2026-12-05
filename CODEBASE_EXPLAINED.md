@@ -1,0 +1,246 @@
+# CODEBASE_EXPLAINED.md
+
+## Big Picture
+
+Local Surplus Marketplace is a mobile-first web app where bakeries, cafés, and restaurants in Hyderabad sell end-of-day surplus food at a discount before closing. The React frontend (in `/client`) lets customers browse nearby deals on a map or list and reserve items, while businesses list surplus food and verify pickup codes. All data requests go through an Express API (in `/server`), which talks to PostgreSQL and verifies user identity using Supabase Auth JWTs. Prices drop automatically over time using timestamp math at request time, so the backend needs no background timers and runs cleanly as Vercel serverless functions via `/api/index.js`. Every table, route, and UI component is designed so food waste is reduced while helping people get affordable meals.
+
+---
+
+## Folder Map
+
+```
+foodapp/
+├── api/                  # Vercel serverless wrapper exporting the Express app
+├── client/               # React + Vite frontend (mobile-first, plain JS + CSS tokens)
+│   ├── src/
+│   │   ├── components/ui/# Thin UI wrappers (Button, etc.)
+│   │   ├── constants/    # Shared UI strings
+│   │   ├── services/     # Central API client
+│   │   └── styles/       # Design tokens & global base styles
+│   └── tests/            # Client component & accessibility tests
+├── docs/                 # Traceability matrix & documentation
+├── server/               # Node.js + Express API (layered: routes -> controllers -> services -> data)
+│   ├── src/
+│   │   ├── config/       # Startup env validation
+│   │   ├── controllers/  # HTTP request/response handlers
+│   │   ├── middleware/   # asyncHandler & central errorHandler
+│   │   ├── routes/       # Express route definitions
+│   │   └── utils/        # AppError & shared pure helpers
+│   └── tests/            # Server unit & Supertest integration tests
+├── supabase/             # Plain-SQL migrations and Hyderabad seed data (Phase 1+)
+├── .github/              # GitHub Actions CI workflow & Dependabot config
+└── (root configs)        # package.json, eslint, prettier, vitest, vercel.json, docker-compose.yml
+```
+
+---
+
+## API Map
+
+| Method | Route         | What it does                               | Handler file                                 | Frontend caller      |
+| ------ | ------------- | ------------------------------------------ | -------------------------------------------- | -------------------- |
+| `GET`  | `/api/health` | Returns `{ status: 'ok', timestamp, env }` | `server/src/controllers/healthController.js` | `client/src/App.jsx` |
+
+---
+
+## Database Map
+
+_Database tables, indexes, and RLS policies will be added in Phase 1 (`supabase/migrations/`)._
+
+---
+
+## Environment Variables
+
+| Variable                    | Purpose                                                              |
+| --------------------------- | -------------------------------------------------------------------- |
+| `NODE_ENV`                  | Runtime mode (`development`, `test`, or `production`)                |
+| `PORT`                      | Local Express server port (default `4000`)                           |
+| `CORS_ORIGINS`              | Comma-separated list of allowed frontend origins                     |
+| `DATABASE_URL`              | PostgreSQL connection string (local Postgres or Supabase pooled URL) |
+| `SUPABASE_URL`              | Supabase project URL (server)                                        |
+| `SUPABASE_ANON_KEY`         | Supabase public anonymous key (server)                               |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase admin key (server-only, never exposed to client)            |
+| `VITE_SUPABASE_URL`         | Supabase project URL exposed to Vite client                          |
+| `VITE_SUPABASE_ANON_KEY`    | Supabase anon key exposed to Vite client                             |
+| `VITE_GOOGLE_MAPS_API_KEY`  | Browser-restricted Google Maps JavaScript API key                    |
+| `GOOGLE_GEOCODING_API_KEY`  | Server-side Google Geocoding API key                                 |
+| `GEMINI_API_KEY`            | Server-side Google Gemini API key for photo-to-draft-listing         |
+| `GEMINI_MODEL`              | Gemini model name (default `gemini-2.0-flash`)                       |
+
+---
+
+## Changelog
+
+- **Phase 0:** Initialized git repository, monorepo skeleton (`client`, `server`, `api`), quality gates (ESLint, Prettier, Vitest, Husky, GitHub Actions CI, Gitleaks), `GET /api/health`, accessible client shell, `SCORECARD.md`, `PROBLEM_STATEMENT.md`, `AGENT_BRIEF.md`, and `docs/REQUIREMENTS_TRACE.md`.
+
+---
+
+## File-by-File Explanations
+
+### Root & Governance Files
+
+#### `.gitignore` (line-by-line)
+
+- **What it is:** Tells Git which files and folders should never be tracked or committed.
+- **Why it exists:** Prevents secrets (`.env`), huge dependency folders (`node_modules/`), and generated build/test outputs from polluting git history.
+- **Line-by-line:**
+  - `node_modules/` — ignores installed npm packages.
+  - `.env`, `.env.local`, `.env.*.local` — protects secret keys and local passwords from ever being committed.
+  - `client/dist/`, `dist/`, `build/` — ignores compiled production bundles.
+  - `coverage/`, `playwright-report/`, `test-results/` — ignores generated test reports.
+  - `*.log`, `npm-debug.log*`, `.DS_Store` — ignores log files and macOS folder metadata.
+  - `.vscode/*`, `!.vscode/extensions.json`, `.idea/`, `*.swp` — ignores personal editor settings except recommended extensions.
+
+#### `package.json`
+
+- **What it is:** Root npm workspace manifest defining shared scripts (`dev`, `build`, `lint`, `format`, `test`, `test:coverage`) and dev tools.
+- **Why it exists:** Lets the whole monorepo (`client` and `server`) be installed, linted, formatted, built, and tested from one place.
+- **Connects to:** Workspaces `client/package.json` and `server/package.json`; `lint-staged` runs `prettier` and `eslint`.
+
+#### `.editorconfig`
+
+- **What it is:** Cross-editor formatting defaults (2 spaces, UTF-8, LF line endings).
+- **Why it exists:** Ensures every contributor's editor formats files consistently.
+
+#### `.prettierrc` & `.prettierignore`
+
+- **What it is:** Code formatting rules (single quotes, semicolons, 2-space indent, 100-char width) and ignored build/lock paths.
+- **Why it exists:** Keeps code style uniform and verified by `npm run format:check`.
+
+#### `eslint.config.js`
+
+- **What it is:** ESLint 9 flat configuration for Node server files, React/JSX client files (including `jsx-a11y` accessibility rules), and Vitest test files.
+- **Why it exists:** Catches bugs, unused variables, stray `console.log`, and accessibility mistakes automatically.
+
+#### `vitest.config.js`
+
+- **What it is:** Root Vitest test runner configuration with two projects (`server` in Node, `client` in jsdom) and v8 coverage settings.
+- **Why it exists:** Runs all unit, integration, and component accessibility tests with one `npm test` command.
+
+#### `.env.example`
+
+- **What it is:** Template listing every environment variable name with safe placeholder values.
+- **Why it exists:** Documents required configuration without ever storing real secrets.
+
+#### `vercel.json`
+
+- **What it is:** Vercel deployment configuration routing `/api/*` to `/api/index.js` and all other paths to the built React SPA (`client/dist/index.html`).
+- **Why it exists:** Allows frontend and Express serverless API to deploy together on Vercel.
+
+#### `docker-compose.yml`
+
+- **What it is:** Local PostgreSQL 16 container definition for development.
+- **Why it exists:** Provides an easy local database before connecting Supabase.
+
+#### `.github/workflows/ci.yml` & `.github/dependabot.yml`
+
+- **What it is:** GitHub Actions CI pipeline (Gitleaks secret scan, lint, format check, tests with coverage, build, npm audit) and weekly Dependabot updates.
+- **Why it exists:** Verifies quality, security, and tests on every push from a clean clone.
+
+#### `AGENT_BRIEF.md`, `PROBLEM_STATEMENT.md`, `SCORECARD.md`, `README.md`, `docs/REQUIREMENTS_TRACE.md`
+
+- **What they are:** Project specification, verbatim problem statement, 7-metric acceptance scorecard, onboarding README, and requirements traceability matrix.
+- **Why they exist:** Keep engineering work aligned with the brief and provide auditable evidence of every requirement.
+
+---
+
+### Vercel Entry
+
+#### `api/index.js`
+
+- **What it is:** A 3-line wrapper that imports and exports the Express `app` for Vercel serverless functions.
+- **Why it exists:** Vercel expects serverless handlers inside `/api`; keeping it thin lets the same Express app run both locally and on Vercel.
+- **Connects to:** Imports `server/src/app.js`.
+
+---
+
+### Server (`/server`)
+
+#### `server/package.json`
+
+- **What it is:** Server workspace dependencies (`express`, `cors`, `helmet`, `compression`, `dotenv`, `zod`).
+- **Why it exists:** Separates backend runtime packages from frontend packages.
+
+#### `server/src/config/env.js`
+
+- **What it is:** Reads `.env` and validates all environment variables using `zod`.
+- **Why it exists:** Fails loudly at startup if configuration is invalid instead of crashing mysteriously later.
+- **Connects to:** Imported by `server/src/app.js`, `server/src/server.js`, `server/src/middleware/errorHandler.js`, `server/src/controllers/healthController.js`, and tested in `server/tests/health.test.js`.
+
+#### `server/src/utils/AppError.js`
+
+- **What it is:** A custom `Error` class carrying `statusCode`, `code`, and optional `details`.
+- **Why it exists:** Gives controllers and services a standard way to throw expected HTTP errors (like 404 or 400).
+- **Connects to:** Used by `server/src/app.js` and `server/src/middleware/errorHandler.js`.
+
+#### `server/src/middleware/asyncHandler.js`
+
+- **What it is:** A tiny wrapper around async route handlers that forwards rejected promises to Express `next(err)`.
+- **Why it exists:** Prevents unhandled promise rejections from crashing or hanging requests.
+- **Connects to:** Used by `server/src/routes/health.js`.
+
+#### `server/src/middleware/errorHandler.js`
+
+- **What it is:** Central Express error middleware returning `{ success: false, error: { code, message } }`.
+- **Why it exists:** Guarantees one consistent JSON error format and hides internal details in production.
+- **Connects to:** Registered last in `server/src/app.js`; uses `AppError` and `config`.
+
+#### `server/src/controllers/healthController.js` & `server/src/routes/health.js`
+
+- **What they are:** Controller and router for `GET /api/health`.
+- **Why they exist:** Lets developers, tests, and monitoring verify the API is alive.
+- **Connects to:** Mounted in `server/src/app.js`; tested in `server/tests/health.test.js`.
+
+#### `server/src/app.js` & `server/src/server.js`
+
+- **What they are:** `app.js` configures security (`helmet` CSP, `cors` allowlist, `compression`, 100 KB JSON limit) and routes; `server.js` starts the HTTP listener locally.
+- **Why they exist:** Separating `app` from `listen()` lets Supertest and Vercel (`api/index.js`) import `app` without binding a port.
+
+#### `server/tests/health.test.js`
+
+- **What it is:** Vitest + Supertest tests for `GET /api/health`, 404 error shape, and `loadConfig` validation.
+- **Why it exists:** Verifies the server layer and error handling work from Phase 0.
+
+---
+
+### Client (`/client`)
+
+#### `client/package.json` & `client/vite.config.js`
+
+- **What they are:** Frontend dependencies (`react`, `react-dom`, `react-router-dom`) and Vite dev proxy (`/api` -> `http://localhost:4000`).
+- **Why they exist:** Enables fast local React development without CORS issues.
+
+#### `client/index.html`
+
+- **What it is:** HTML shell with `lang="en"`, mobile viewport meta, and `#root` mount point.
+- **Why it exists:** Entry document for Vite and required for document language accessibility.
+
+#### `client/src/styles/tokens.css` & `client/src/styles/global.css`
+
+- **What they are:** Design tokens (colours, spacing, typography, radii, shadows, z-index, 44px touch targets, dark mode, reduced motion) and base semantic styles (skip link, focus rings, layout shell).
+- **Why they exist:** Keeps styling library-agnostic so a UI library can be swapped in later.
+
+#### `client/src/constants/strings.js`
+
+- **What it is:** Centralized UI text strings.
+- **Why it exists:** Avoids hardcoded copy across components and prepares for future multi-language support.
+
+#### `client/src/services/apiClient.js`
+
+- **What it is:** Central `fetch` wrapper (`apiRequest`) targeting `/api` and unwrapping `{ success, data, error }`.
+- **Why it exists:** Ensures every frontend feature handles API responses and errors consistently.
+- **Connects to:** Called by `client/src/App.jsx`.
+
+#### `client/src/components/ui/Button.jsx` & `Button.css`
+
+- **What they are:** Thin accessible button component enforcing >= 44px touch targets and design tokens.
+- **Why it exists:** Pages only use UI wrappers from `components/ui/` so a UI library can be dropped in later.
+
+#### `client/src/App.jsx` & `client/src/main.jsx`
+
+- **What they are:** `main.jsx` mounts React; `App.jsx` sets up `BrowserRouter`, skip link, semantic landmarks (`header`, `main`, `footer`), and the Phase 0 home shell checking `/api/health`.
+- **Why it exists:** Establishes accessible routing and API connectivity from Phase 0.
+
+#### `client/tests/setup.js` & `client/tests/App.test.jsx`
+
+- **What they are:** Vitest + React Testing Library + `jest-axe` setup and tests verifying the home shell renders and has zero accessibility violations.
+- **Why they exist:** Enforces accessibility and UI tests in the same phase as code.

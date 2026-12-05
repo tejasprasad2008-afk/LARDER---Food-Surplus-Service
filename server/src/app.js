@@ -1,0 +1,49 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import compression from 'compression';
+import { config } from './config/env.js';
+import healthRouter from './routes/health.js';
+import { AppError } from './utils/AppError.js';
+import { errorHandler } from './middleware/errorHandler.js';
+
+const app = express();
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", 'https://maps.googleapis.com'],
+        imgSrc: ["'self'", 'data:', 'https://*.supabase.co', 'https://maps.gstatic.com'],
+        connectSrc: ["'self'", 'https://*.supabase.co', 'https://maps.googleapis.com'],
+      },
+    },
+  })
+);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || config.corsOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(new AppError('Not allowed by CORS', 403, 'CORS_FORBIDDEN'));
+    },
+    credentials: true,
+  })
+);
+
+app.use(compression());
+app.use(express.json({ limit: '100kb' }));
+
+app.use('/api/health', healthRouter);
+
+app.use((_req, _res, next) => {
+  next(new AppError('Route not found', 404, 'NOT_FOUND'));
+});
+
+app.use(errorHandler);
+
+export default app;

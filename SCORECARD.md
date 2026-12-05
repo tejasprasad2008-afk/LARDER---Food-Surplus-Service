@@ -1,0 +1,95 @@
+# Scorecard — Local Surplus Marketplace
+
+Tracks every acceptance criterion across the seven evaluation metrics.
+Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` implemented & verified.
+
+---
+
+## 1. Code Quality
+
+| Status | Criterion                                                                                                          | Evidence                                                                                                         |
+| ------ | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| [x]    | ESLint (flat config) + Prettier at root; `npm run lint` and `npm run format:check` pass with 0 warnings            | `eslint.config.js`, `.prettierrc`, `package.json`                                                                |
+| [x]    | Husky + lint-staged run on commit                                                                                  | `.husky/pre-commit`, `package.json`                                                                              |
+| [x]    | `.editorconfig` present                                                                                            | `.editorconfig`                                                                                                  |
+| [~]    | Server layered: routes → controllers → services → data access (no SQL in routes/controllers)                       | `server/src/` (routes + controllers in Phase 0; services/data in Phase 1+)                                       |
+| [x]    | Config module validates env vars at startup and fails loudly                                                       | `server/src/config/env.js`                                                                                       |
+| [x]    | Central error middleware with typed `AppError` + `asyncHandler` + consistent JSON error shape                      | `server/src/middleware/errorHandler.js`, `server/src/utils/AppError.js`, `server/src/middleware/asyncHandler.js` |
+| [~]    | Client organised by feature folders, single API client, custom hooks, shared constants                             | `client/src/services/apiClient.js`, `client/src/constants/strings.js` (feature folders in Phase 2+)              |
+| [x]    | Small functions (<= 40 lines), focused files (<= 300 lines), JSDoc on exported functions, no dead code/console.log | All Phase 0 source files                                                                                         |
+| [ ]    | Pure business logic (pricing, freshness, pickup code) in one shared, well-tested place                             | `server/src/utils/` (Phase 1+)                                                                                   |
+| [ ]    | Conventional commits, clear git history, complete `README.md`                                                      | `README.md`, `git log`                                                                                           |
+
+## 2. Security
+
+| Status | Criterion                                                                                  | Evidence                                                                  |
+| ------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| [x]    | `helmet` with sensible CSP, CORS allowlist from env, request body size limits              | `server/src/app.js`                                                       |
+| [ ]    | Postgres-backed rate limiting on auth, reservation, pickup-verify + brute-force protection | Phase 2+                                                                  |
+| [ ]    | Schema validation (`zod`) on params, query, body; parameterised queries only               | Phase 1+                                                                  |
+| [ ]    | Supabase JWT verification on protected routes + role & ownership checks (no IDOR) + tests  | Phase 2+                                                                  |
+| [ ]    | RLS enabled on every table + tested                                                        | Phase 1+                                                                  |
+| [ ]    | Service-role key server-only; `.env.example` placeholders only                             | `.env.example`                                                            |
+| [x]    | `gitleaks` in pre-commit and CI; `npm audit --audit-level=high` in CI; Dependabot config   | `.husky/pre-commit`, `.github/workflows/ci.yml`, `.github/dependabot.yml` |
+| [ ]    | Upload validation (type, size, bucket policies, safe filenames)                            | Phase 3                                                                   |
+| [ ]    | Cryptographically secure pickup codes (`crypto`)                                           | Phase 4                                                                   |
+| [x]    | No PII in logs; safe error messages                                                        | `server/src/middleware/errorHandler.js`                                   |
+| [ ]    | `SECURITY.md` threat model                                                                 | Phase 6                                                                   |
+
+## 3. Efficiency
+
+| Status | Criterion                                                                                                                                                  | Evidence                          |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| [ ]    | DB indexes (location, `(status, pickup_end)`, reservations by customer/business), no N+1, column selection, pagination, `EXPLAIN` in `docs/PERFORMANCE.md` | Phase 1 & Phase 6                 |
+| [ ]    | Gzip/brotli compression, short-TTL cache headers on public listings, idempotency keys on reservations                                                      | Phase 0 (`compression`) + Phase 4 |
+| [ ]    | Client route-level code splitting, lazy-loaded map & charts, lazy images, debounced filters                                                                | Phase 4 & Phase 5                 |
+| [ ]    | Single shared countdown ticking hook (paused when hidden)                                                                                                  | Phase 4                           |
+| [ ]    | Initial JS <= 200 KB gzipped (excluding map); Lighthouse mobile perf >= 90 in `docs/PERFORMANCE.md`                                                        | Phase 6                           |
+
+## 4. Testing
+
+| Status | Criterion                                                                         | Evidence                           |
+| ------ | --------------------------------------------------------------------------------- | ---------------------------------- |
+| [ ]    | Vitest (server & client), Supertest, React Testing Library, Playwright configured | `package.json`, `vitest.config.js` |
+| [ ]    | E2E journeys at mobile & desktop viewports                                        | Phase 5+                           |
+| [ ]    | Unit tests for pricing, freshness status, pickup-code generation                  | Phase 1 & Phase 4                  |
+| [ ]    | Concurrency test on last unit                                                     | Phase 5                            |
+| [ ]    | Permission, validation, and RLS policy tests                                      | Phase 1 & Phase 2+                 |
+| [ ]    | >= 80% line coverage on server services and utils reported in CI                  | `.github/workflows/ci.yml`         |
+| [ ]    | GitHub Actions runs lint, tests, build, audit, e2e on every push from clean clone | `.github/workflows/ci.yml`         |
+
+## 5. Accessibility (WCAG 2.2 AA)
+
+| Status | Criterion                                                                                                                             | Evidence                                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [x]    | Semantic HTML, landmarks, heading order, `lang="en"`, skip link                                                                       | `client/index.html`, `client/src/App.jsx` |
+| [ ]    | Input labels, error text with `aria-describedby` & `aria-invalid`                                                                     | `client/src/components/ui/`               |
+| [ ]    | Focus trap in modals/sheets, Escape to close, focus return, visible focus rings, full keyboard support                                | Phase 3+                                  |
+| [ ]    | Map always has full list alternative                                                                                                  | Phase 4                                   |
+| [ ]    | Countdown live region announces only at meaningful thresholds                                                                         | Phase 4                                   |
+| [ ]    | Never colour alone for meaning                                                                                                        | Phase 3+                                  |
+| [ ]    | Contrast >= 4.5:1 text / >= 3:1 UI, >= 44px touch targets, 320px reflow, 200% zoom, `prefers-reduced-motion` & `prefers-color-scheme` | `client/src/styles/tokens.css`            |
+| [ ]    | Useful image alt text, QR paired with text code, toasts use `role="status"`                                                           | Phase 3+                                  |
+| [ ]    | `jest-axe` on components & `@axe-core/playwright` on every page (0 violations); Lighthouse a11y >= 95; `docs/ACCESSIBILITY.md`        | Phase 0 (`jest-axe` setup) & Phase 6      |
+
+## 6. Google Services
+
+| Status | Criterion                                                                         | Evidence |
+| ------ | --------------------------------------------------------------------------------- | -------- |
+| [ ]    | Google Maps JavaScript API (map, markers, clustering) with graceful fallback      | Phase 4  |
+| [ ]    | Places Autocomplete for business address entry                                    | Phase 3  |
+| [ ]    | Geocoding for address → coordinates                                               | Phase 3  |
+| [ ]    | Directions deep link on every listing                                             | Phase 4  |
+| [ ]    | Google Sign-In via Supabase Auth                                                  | Phase 2  |
+| [ ]    | Gemini API ("photo → draft listing") server-side, rate limited, graceful fallback | Phase 3  |
+| [ ]    | API key restrictions documented; `docs/GOOGLE_SERVICES.md`                        | Phase 6  |
+
+## 7. Problem Statement Alignment
+
+| Status | Criterion                                                                                                                      | Evidence                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| [x]    | `PROBLEM_STATEMENT.md` with original brief verbatim                                                                            | `PROBLEM_STATEMENT.md`       |
+| [~]    | `docs/REQUIREMENTS_TRACE.md` mapping every line of brief                                                                       | `docs/REQUIREMENTS_TRACE.md` |
+| [x]    | `README.md` opens with problem, users, solution, and industries (FoodTech, RetailTech, Sustainability)                         | `README.md`                  |
+| [ ]    | Marketing angle visible in UI ("meals rescued" impact strip, "Budget picks" filter/lowest-price sort, waste avoided analytics) | Phase 4 & Phase 5            |
+| [ ]    | `docs/DEMO.md` with seeded demo accounts & full journey                                                                        | Phase 6                      |
