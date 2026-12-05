@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Compass, MapPin } from 'lucide-react';
 import { apiRequest } from '../../services/apiClient.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -90,61 +91,86 @@ export function LocationPage() {
   };
 
   return (
-    <section aria-labelledby="location-heading">
-      <h1 id="location-heading">Check Your Location</h1>
-      <p>
-        Showing surplus food suggestions near <strong>{selected.label}</strong>.
-      </p>
+    <section aria-labelledby="location-heading" className="space-y-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 id="location-heading" className="text-2xl font-extrabold text-slate-900">
+              Check Your Location
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Showing restaurant suggestions near{' '}
+              <strong className="text-emerald-800">{selected.label}</strong>.
+            </p>
+          </div>
+          <Button onClick={handleUseMyLocation}>
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            Use my current location
+          </Button>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {HYDERABAD_AREAS.map((area) => (
+            <Button
+              key={area.id}
+              variant={selected.id === area.id ? 'primary' : 'secondary'}
+              onClick={() => setSelected(area)}
+            >
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              {area.label}
+            </Button>
+          ))}
+        </div>
+      </div>
 
       <Toast tone="success">{statusMsg}</Toast>
       <Toast tone="error">{errorMsg}</Toast>
 
-      <div
-        style={{
-          display: 'flex',
-          gap: 'var(--space-2)',
-          flexWrap: 'wrap',
-          marginBottom: 'var(--space-4)',
-        }}
-      >
-        <Button onClick={handleUseMyLocation}>Use my current location</Button>
-        {HYDERABAD_AREAS.map((area) => (
-          <Button
-            key={area.id}
-            variant={selected.id === area.id ? 'primary' : 'secondary'}
-            onClick={() => setSelected(area)}
-          >
-            {area.label}
-          </Button>
-        ))}
+      <div>
+        <h2 className="mb-4 text-xl font-bold text-slate-900">
+          Suggested Restaurants &amp; Bakeries Nearby
+        </h2>
+        {loading ? <Skeleton height="160px" /> : null}
+        {!loading && listings.length === 0 ? (
+          <Card>
+            <p className="text-slate-600">
+              No live deals found right now in this radius. Try another area or open Browse.
+            </p>
+          </Card>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            {listings.map((item) => (
+              <Card key={item.id} className="flex flex-col justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <strong className="text-base text-slate-900">{item.business_name}</strong>
+                  <Badge tone="success">{item.distance_km} km away</Badge>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <Link
+                    to={`/listings/${item.id}`}
+                    className="font-semibold text-emerald-800 hover:underline"
+                  >
+                    {item.title}
+                  </Link>
+                  <div className="text-right">
+                    <span className="text-lg font-extrabold text-emerald-700">
+                      ₹{item.current_price}
+                    </span>{' '}
+                    <span className="text-xs text-slate-500 line-through">
+                      ₹{item.original_price}
+                    </span>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
 
-      <h2>Suggested Restaurants &amp; Bakeries Nearby</h2>
-      {loading ? <Skeleton height="160px" /> : null}
-      {!loading && listings.length === 0 ? (
-        <Card>
-          <p>No live deals found right now in this radius. Try another area or open Browse.</p>
-        </Card>
-      ) : (
-        <div className="biz-grid-2" style={{ marginBottom: 'var(--space-4)' }}>
-          {listings.map((item) => (
-            <Card key={item.id}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                <strong>{item.business_name}</strong>
-                <Badge tone="success">{item.distance_km} km away</Badge>
-              </div>
-              <p>
-                <Link to={`/listings/${item.id}`}>{item.title}</Link> — ₹{item.current_price}{' '}
-                <span style={{ textDecoration: 'line-through', color: 'var(--color-text-muted)' }}>
-                  ₹{item.original_price}
-                </span>
-              </p>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      <Button onClick={() => navigate('/browse')}>Browse all deals here →</Button>
+      <Button onClick={() => navigate('/browse')}>
+        Browse all deals here
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </Button>
     </section>
   );
 }

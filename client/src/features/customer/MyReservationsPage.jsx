@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { apiRequest } from '../../services/apiClient.js';
 import { Badge } from '../../components/ui/Badge.jsx';
@@ -22,15 +23,19 @@ function PickupQr({ code }) {
   }, [code]);
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+    <div className="mt-3 flex items-center gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
       {dataUrl ? (
-        <img src={dataUrl} alt={`QR code for pickup code ${code}`} width={100} height={100} />
+        <img
+          src={dataUrl}
+          alt={`QR code for pickup code ${code}`}
+          width={96}
+          height={96}
+          className="rounded-lg bg-white p-1"
+        />
       ) : null}
       <div>
-        <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-text-muted)' }}>
-          Pickup code
-        </div>
-        <strong style={{ fontSize: 'var(--text-xl)', letterSpacing: '0.15em' }}>{code}</strong>
+        <div className="text-xs font-semibold text-emerald-900">Pickup code</div>
+        <strong className="text-2xl font-extrabold tracking-widest text-emerald-950">{code}</strong>
       </div>
     </div>
   );
@@ -70,9 +75,17 @@ export function MyReservationsPage({ auth }) {
 
   if (!auth.user) {
     return (
-      <Card>
-        <h1>My Reservations</h1>
-        <p>Please sign in to view your pickup codes and order history.</p>
+      <Card className="mx-auto max-w-lg">
+        <h1 className="text-2xl font-extrabold text-slate-900">My Reservations</h1>
+        <p className="mt-2 text-slate-600">
+          Please sign in to view your pickup codes and order history.
+        </p>
+        <Link
+          className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-emerald-700 px-4 font-bold text-white hover:bg-emerald-800"
+          to="/auth"
+        >
+          Sign in
+        </Link>
       </Card>
     );
   }
@@ -99,9 +112,11 @@ export function MyReservationsPage({ auth }) {
   });
 
   return (
-    <section aria-labelledby="res-heading">
-      <h1 id="res-heading">My Reservations</h1>
-      <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
+    <section aria-labelledby="res-heading" className="space-y-5">
+      <h1 id="res-heading" className="text-2xl font-extrabold text-slate-900">
+        My Reservations
+      </h1>
+      <div className="flex flex-wrap gap-2">
         <Button
           variant={tab === 'upcoming' ? 'primary' : 'secondary'}
           onClick={() => setTab('upcoming')}
@@ -128,26 +143,26 @@ export function MyReservationsPage({ auth }) {
       {loading ? <Skeleton height="160px" /> : null}
       {!loading && filtered.length === 0 ? (
         <Card>
-          <p>No reservations in this tab.</p>
+          <p className="text-slate-600">No reservations in this tab.</p>
         </Card>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        <div className="grid gap-4 md:grid-cols-2">
           {filtered.map((r) => (
             <Card key={r.id}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap' }}>
-                <strong>{r.listing_title}</strong>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-lg text-slate-900">{r.listing_title}</strong>
                 <Badge tone={r.status === 'collected' ? 'success' : 'neutral'}>{r.status}</Badge>
               </div>
-              <p>
+              <p className="mt-1 text-sm text-slate-600">
                 {r.business_name} · FSSAI: {r.business_fssai}
               </p>
-              <p>
+              <p className="mt-1 text-sm font-semibold text-slate-800">
                 Qty {r.quantity} · ₹{r.price_locked * r.quantity} (Pay at counter)
               </p>
               {r.status === 'reserved' ? (
                 <>
                   <PickupQr code={r.pickup_code} />
-                  <div style={{ marginTop: 'var(--space-3)' }}>
+                  <div className="mt-4">
                     <Button variant="secondary" onClick={() => handleCancel(r.id)}>
                       Cancel reservation
                     </Button>

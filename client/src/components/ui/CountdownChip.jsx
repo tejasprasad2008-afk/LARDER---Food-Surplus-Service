@@ -1,4 +1,4 @@
-import './CountdownChip.css';
+import { Clock } from 'lucide-react';
 
 const THRESHOLDS_MIN = [60, 30, 15, 5];
 
@@ -41,8 +41,12 @@ export function CountdownChip({ pickupEnd, nowMs, itemLabel = 'Pickup' }) {
 
   return (
     <>
-      <span className="ui-countdown" aria-hidden="true">
-        ⏱ {formatRemaining(remainingMs)}
+      <span
+        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950"
+        aria-hidden="true"
+      >
+        <Clock className="h-3.5 w-3.5" />
+        {formatRemaining(remainingMs)}
       </span>
       <span className="sr-only" aria-live="polite">
         {announcement}

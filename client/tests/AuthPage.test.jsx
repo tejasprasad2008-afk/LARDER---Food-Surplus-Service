@@ -1,10 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { axe } from 'jest-axe';
 import { AuthPage } from '../src/features/auth/AuthPage.jsx';
 
 describe('AuthPage', () => {
   it('renders sign-in form and Google Sign-In button with zero axe violations', async () => {
-    const { container } = render(<AuthPage />);
+    const { container } = render(
+      <MemoryRouter>
+        <AuthPage />
+      </MemoryRouter>
+    );
 
     expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByLabelText(/Email address/i)).toBeInTheDocument();
@@ -16,7 +21,11 @@ describe('AuthPage', () => {
   });
 
   it('shows role selector and privacy consent checkbox in sign-up mode with zero axe violations', async () => {
-    const { container } = render(<AuthPage />);
+    const { container } = render(
+      <MemoryRouter>
+        <AuthPage />
+      </MemoryRouter>
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
 

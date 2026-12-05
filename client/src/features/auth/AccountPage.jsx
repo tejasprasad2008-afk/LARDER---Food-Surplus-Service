@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { LogOut, Trash2, UserCheck } from 'lucide-react';
 import { apiRequest } from '../../services/apiClient.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -18,11 +20,18 @@ export function AccountPage({ auth }) {
 
   if (!auth.user) {
     return (
-      <section aria-labelledby="account-heading">
+      <section className="mx-auto max-w-lg" aria-labelledby="account-heading">
         <Card>
-          <h1 id="account-heading">Account</h1>
-          <p>You are not signed in.</p>
-          <a href="/auth">Go to Sign in</a>
+          <h1 id="account-heading" className="text-2xl font-extrabold text-slate-900">
+            Account
+          </h1>
+          <p className="mt-2 text-slate-600">You are not signed in.</p>
+          <Link
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-emerald-700 px-4 font-bold text-white hover:bg-emerald-800"
+            to="/auth"
+          >
+            Go to Sign in
+          </Link>
         </Card>
       </section>
     );
@@ -44,31 +53,42 @@ export function AccountPage({ auth }) {
   };
 
   return (
-    <section aria-labelledby="account-heading">
+    <section className="mx-auto max-w-lg" aria-labelledby="account-heading">
       <Card>
-        <h1 id="account-heading">My Account</h1>
+        <div className="mb-4 flex items-center justify-between">
+          <h1 id="account-heading" className="flex items-center gap-2 text-2xl font-extrabold">
+            <UserCheck className="h-6 w-6 text-emerald-700" aria-hidden="true" />
+            My Account
+          </h1>
+          <Badge tone="success">{auth.profile?.role || 'customer'}</Badge>
+        </div>
+
         <Toast tone="error">{error}</Toast>
         <Toast tone="success">{message}</Toast>
-        <p>
-          <strong>Name:</strong> {auth.profile?.display_name || 'Not set'}
-        </p>
-        <p>
-          <strong>Email:</strong> {auth.user.email}
-        </p>
-        <p>
-          <strong>Role:</strong> <Badge tone="success">{auth.profile?.role || 'customer'}</Badge>
-        </p>
 
-        <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+        <div className="mb-6 space-y-2 rounded-xl bg-slate-50 p-4 text-sm">
+          <p className="m-0">
+            <strong className="text-slate-700">Name:</strong>{' '}
+            {auth.profile?.display_name || 'Not set'}
+          </p>
+          <p className="m-0">
+            <strong className="text-slate-700">Email:</strong> {auth.user.email}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={auth.signOut}>
+            <LogOut className="h-4 w-4" aria-hidden="true" />
             Sign out
           </Button>
           {!confirming ? (
             <Button variant="secondary" onClick={() => setConfirming(true)}>
+              <Trash2 className="h-4 w-4 text-red-700" aria-hidden="true" />
               Delete my account and data
             </Button>
           ) : (
-            <Button onClick={handleDeleteAccount} disabled={busy}>
+            <Button variant="danger" onClick={handleDeleteAccount} disabled={busy}>
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
               {busy ? 'Deleting...' : 'Confirm permanent deletion'}
             </Button>
           )}
