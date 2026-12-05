@@ -26,6 +26,9 @@ const MyReservationsPage = lazy(() =>
     default: m.MyReservationsPage,
   }))
 );
+const LegalPage = lazy(() =>
+  import('./features/legal/LegalPages.jsx').then((m) => ({ default: m.LegalPage }))
+);
 
 /**
  * Root application component with semantic landmarks, skip link, route splitting, and mobile nav.
@@ -65,10 +68,31 @@ export function App() {
               <Route path="/auth" element={<AuthPage onSuccess={auth.refreshProfile} />} />
               <Route path="/account" element={<AccountPage auth={auth} />} />
               <Route path="/business" element={<BusinessDashboardPage auth={auth} />} />
+              <Route path="/legal/privacy" element={<LegalPage docKey="privacy" />} />
+              <Route path="/legal/terms" element={<LegalPage docKey="terms" />} />
+              <Route path="/legal/refunds" element={<LegalPage docKey="refunds" />} />
+              <Route path="/legal/grievance" element={<LegalPage docKey="grievance" />} />
             </Routes>
           </Suspense>
         </main>
-        <footer className="app-footer">{STRINGS.footerNote}</footer>
+        <footer className="app-footer">
+          <div>{STRINGS.footerNote}</div>
+          <nav
+            aria-label="Legal and compliance"
+            style={{
+              display: 'flex',
+              justifyContent: 'center',
+              gap: 'var(--space-4)',
+              flexWrap: 'wrap',
+              marginTop: 'var(--space-2)',
+            }}
+          >
+            <Link to="/legal/privacy">Privacy Notice</Link>
+            <Link to="/legal/terms">Terms</Link>
+            <Link to="/legal/refunds">Refunds &amp; Cancellation</Link>
+            <Link to="/legal/grievance">Grievance Contact</Link>
+          </nav>
+        </footer>
         <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
           <Link to="/">Browse</Link>
           <Link to="/reservations">My Orders</Link>

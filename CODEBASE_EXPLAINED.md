@@ -100,6 +100,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **Phase 6:** Fixed HeroSlider container-query scaling & dark-mode link contrast, added draft compliance pages (`/legal/privacy`, `/legal/terms`, `/legal/refunds`, `/legal/grievance`) with `jest-axe` tests, ran `EXPLAIN ANALYZE` on the browse query, and wrote `SECURITY.md`, `docs/PERFORMANCE.md`, `docs/ACCESSIBILITY.md`, `docs/GOOGLE_SERVICES.md`, and `docs/DEMO.md`.
 - **Phase 5:** Added `GET /api/business/analytics` (`analyticsData.js`, `analyticsService.js`), lazy-loaded `AnalyticsPanel.jsx` with SVG bar chart + accessible table, 5-way simultaneous last-unit concurrency test (`concurrency.test.js`), lazy no-show & analytics test (`analytics.test.js`), and Playwright E2E + `@axe-core/playwright` suite (`e2e/marketplace.spec.js`).
 - **Phase 4:** Added customer browse (`GET /api/listings`, `GET /api/listings/:id`) with distance/diet/category/Budget-picks filters, `payments.js` pay-at-counter interface, atomic `POST /api/reservations` with idempotency keys, `POST /api/reservations/:id/cancel` with cut-off & quantity restore, shared `useCountdownNow` hook, `CountdownChip` (threshold-only polite live region), `Modal`, lazy `MapView` (graceful fallback), QR pickup codes (`qrcode`), mobile bottom nav, and customer/a11y tests.
 - **Phase 3:** Added business profile + 14-digit FSSAI, verified-only listing creation (<30s defaults, templates, repeat yesterday's listing, pause/cancel/qty edit), Supabase Storage upload validation, Google Geocoding + Places Autocomplete + Gemini photo-to-draft with graceful fallback, reservation inbox, brute-force-protected pickup verification, and IDOR/validation/axe tests.
@@ -391,3 +392,17 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 - **What they are:** 5-way simultaneous last-unit reservation race test and Playwright E2E + `@axe-core/playwright` mobile/desktop accessibility checks.
 - **Why they exist:** Proves zero overselling under concurrency and end-to-end accessibility.
+
+---
+
+### Phase 6 Compliance, Security & Polish Files
+
+#### `client/src/features/legal/LegalPages.jsx` & `client/tests/LegalPages.test.jsx`
+
+- **What they are:** Draft Privacy Notice, Terms of Use, Refund & Cancellation Policy, and Grievance Contact pages (marked "Draft — Needs legal review") plus `jest-axe` tests.
+- **Why they exist:** Satisfies transparency, consent, and legal-disclosure requirements.
+
+#### `SECURITY.md`, `docs/PERFORMANCE.md`, `docs/ACCESSIBILITY.md`, `docs/GOOGLE_SERVICES.md`, & `docs/DEMO.md`
+
+- **What they are:** Threat model, real `EXPLAIN ANALYZE` & bundle-size notes, WCAG 2.2 AA checklist, Google Services fallback guide, and Hyderabad demo walkthrough.
+- **Why they exist:** Provides auditable documentation across all seven evaluation metrics.
