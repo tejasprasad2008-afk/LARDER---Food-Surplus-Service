@@ -12,29 +12,29 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 | [x]    | ESLint (flat config) + Prettier at root; `npm run lint` and `npm run format:check` pass with 0 warnings            | `eslint.config.js`, `.prettierrc`, `package.json`                                                                |
 | [x]    | Husky + lint-staged run on commit                                                                                  | `.husky/pre-commit`, `package.json`                                                                              |
 | [x]    | `.editorconfig` present                                                                                            | `.editorconfig`                                                                                                  |
-| [~]    | Server layered: routes → controllers → services → data access (no SQL in routes/controllers)                       | `server/src/` (routes + controllers in Phase 0; services/data in Phase 1+)                                       |
+| [x]    | Server layered: routes → controllers → services → data access (no SQL in routes/controllers)                       | `server/src/{routes,controllers,services,data}/`                                                                 |
 | [x]    | Config module validates env vars at startup and fails loudly                                                       | `server/src/config/env.js`                                                                                       |
 | [x]    | Central error middleware with typed `AppError` + `asyncHandler` + consistent JSON error shape                      | `server/src/middleware/errorHandler.js`, `server/src/utils/AppError.js`, `server/src/middleware/asyncHandler.js` |
-| [~]    | Client organised by feature folders, single API client, custom hooks, shared constants                             | `client/src/services/apiClient.js`, `client/src/constants/strings.js` (feature folders in Phase 2+)              |
+| [x]    | Client organised by feature folders, single API client, custom hooks, shared constants                             | `client/src/features/auth/`, `services/apiClient.js`, `constants/strings.js`                                     |
 | [x]    | Small functions (<= 40 lines), focused files (<= 300 lines), JSDoc on exported functions, no dead code/console.log | All Phase 0 source files                                                                                         |
 | [x]    | Pure business logic (pricing, freshness, pickup code) in one shared, well-tested place                             | `server/src/utils/pricing.js`, `freshness.js`, `pickupCode.js`                                                   |
 | [ ]    | Conventional commits, clear git history, complete `README.md`                                                      | `README.md`, `git log`                                                                                           |
 
 ## 2. Security
 
-| Status | Criterion                                                                                  | Evidence                                                                  |
-| ------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| [x]    | `helmet` with sensible CSP, CORS allowlist from env, request body size limits              | `server/src/app.js`                                                       |
-| [ ]    | Postgres-backed rate limiting on auth, reservation, pickup-verify + brute-force protection | Phase 2+                                                                  |
-| [ ]    | Schema validation (`zod`) on params, query, body; parameterised queries only               | Phase 1+                                                                  |
-| [ ]    | Supabase JWT verification on protected routes + role & ownership checks (no IDOR) + tests  | Phase 2+                                                                  |
-| [x]    | RLS enabled on every table + tested                                                        | `supabase/migrations/002_rls_policies.sql`, `server/tests/db.test.js`     |
-| [x]    | Service-role key server-only; `.env.example` placeholders only                             | `.env.example`                                                            |
-| [x]    | `gitleaks` in pre-commit and CI; `npm audit --audit-level=high` in CI; Dependabot config   | `.husky/pre-commit`, `.github/workflows/ci.yml`, `.github/dependabot.yml` |
-| [ ]    | Upload validation (type, size, bucket policies, safe filenames)                            | Phase 3                                                                   |
-| [x]    | Cryptographically secure pickup codes (`crypto`)                                           | `server/src/utils/pickupCode.js`                                          |
-| [x]    | No PII in logs; safe error messages                                                        | `server/src/middleware/errorHandler.js`                                   |
-| [ ]    | `SECURITY.md` threat model                                                                 | Phase 6                                                                   |
+| Status | Criterion                                                                                  | Evidence                                                                          |
+| ------ | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| [x]    | `helmet` with sensible CSP, CORS allowlist from env, request body size limits              | `server/src/app.js`                                                               |
+| [~]    | Postgres-backed rate limiting on auth, reservation, pickup-verify + brute-force protection | `server/src/middleware/rateLimit.js` (auth done; reservation/pickup in Phase 3/4) |
+| [~]    | Schema validation (`zod`) on params, query, body; parameterised queries only               | `server/src/services/authService.js` (more routes in Phase 3+)                    |
+| [~]    | Supabase JWT verification on protected routes + role & ownership checks (no IDOR) + tests  | `server/src/middleware/auth.js`, `server/tests/auth.test.js`                      |
+| [x]    | RLS enabled on every table + tested                                                        | `supabase/migrations/002_rls_policies.sql`, `server/tests/db.test.js`             |
+| [x]    | Service-role key server-only; `.env.example` placeholders only                             | `.env.example`                                                                    |
+| [x]    | `gitleaks` in pre-commit and CI; `npm audit --audit-level=high` in CI; Dependabot config   | `.husky/pre-commit`, `.github/workflows/ci.yml`, `.github/dependabot.yml`         |
+| [ ]    | Upload validation (type, size, bucket policies, safe filenames)                            | Phase 3                                                                           |
+| [x]    | Cryptographically secure pickup codes (`crypto`)                                           | `server/src/utils/pickupCode.js`                                                  |
+| [x]    | No PII in logs; safe error messages                                                        | `server/src/middleware/errorHandler.js`                                           |
+| [ ]    | `SECURITY.md` threat model                                                                 | Phase 6                                                                           |
 
 ## 3. Efficiency
 
@@ -63,7 +63,7 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 | Status | Criterion                                                                                                                             | Evidence                                  |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | [x]    | Semantic HTML, landmarks, heading order, `lang="en"`, skip link                                                                       | `client/index.html`, `client/src/App.jsx` |
-| [ ]    | Input labels, error text with `aria-describedby` & `aria-invalid`                                                                     | `client/src/components/ui/`               |
+| [x]    | Input labels, error text with `aria-describedby` & `aria-invalid`                                                                     | `client/src/components/ui/Input.jsx`      |
 | [ ]    | Focus trap in modals/sheets, Escape to close, focus return, visible focus rings, full keyboard support                                | Phase 3+                                  |
 | [ ]    | Map always has full list alternative                                                                                                  | Phase 4                                   |
 | [ ]    | Countdown live region announces only at meaningful thresholds                                                                         | Phase 4                                   |
@@ -74,15 +74,15 @@ Status legend: `[ ]` not started · `[~]` partial / in progress · `[x]` impleme
 
 ## 6. Google Services
 
-| Status | Criterion                                                                         | Evidence |
-| ------ | --------------------------------------------------------------------------------- | -------- |
-| [ ]    | Google Maps JavaScript API (map, markers, clustering) with graceful fallback      | Phase 4  |
-| [ ]    | Places Autocomplete for business address entry                                    | Phase 3  |
-| [ ]    | Geocoding for address → coordinates                                               | Phase 3  |
-| [ ]    | Directions deep link on every listing                                             | Phase 4  |
-| [ ]    | Google Sign-In via Supabase Auth                                                  | Phase 2  |
-| [ ]    | Gemini API ("photo → draft listing") server-side, rate limited, graceful fallback | Phase 3  |
-| [ ]    | API key restrictions documented; `docs/GOOGLE_SERVICES.md`                        | Phase 6  |
+| Status | Criterion                                                                         | Evidence                                |
+| ------ | --------------------------------------------------------------------------------- | --------------------------------------- |
+| [ ]    | Google Maps JavaScript API (map, markers, clustering) with graceful fallback      | Phase 4                                 |
+| [ ]    | Places Autocomplete for business address entry                                    | Phase 3                                 |
+| [ ]    | Geocoding for address → coordinates                                               | Phase 3                                 |
+| [ ]    | Directions deep link on every listing                                             | Phase 4                                 |
+| [x]    | Google Sign-In via Supabase Auth                                                  | `client/src/features/auth/AuthPage.jsx` |
+| [ ]    | Gemini API ("photo → draft listing") server-side, rate limited, graceful fallback | Phase 3                                 |
+| [ ]    | API key restrictions documented; `docs/GOOGLE_SERVICES.md`                        | Phase 6                                 |
 
 ## 7. Problem Statement Alignment
 

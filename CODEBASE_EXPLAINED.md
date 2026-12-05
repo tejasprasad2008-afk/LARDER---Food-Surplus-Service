@@ -36,9 +36,12 @@ foodapp/
 
 ## API Map
 
-| Method | Route         | What it does                               | Handler file                                 | Frontend caller      |
-| ------ | ------------- | ------------------------------------------ | -------------------------------------------- | -------------------- |
-| `GET`  | `/api/health` | Returns `{ status: 'ok', timestamp, env }` | `server/src/controllers/healthController.js` | `client/src/App.jsx` |
+| Method   | Route               | What it does                                       | Handler file                                 | Frontend caller                            |
+| -------- | ------------------- | -------------------------------------------------- | -------------------------------------------- | ------------------------------------------ |
+| `GET`    | `/api/health`       | Returns `{ status: 'ok', timestamp, env }`         | `server/src/controllers/healthController.js` | `client/src/App.jsx`                       |
+| `GET`    | `/api/auth/me`      | Returns verified user identity & profile           | `server/src/controllers/authController.js`   | `client/src/features/auth/useAuth.js`      |
+| `POST`   | `/api/auth/onboard` | Saves role, display name, and privacy consent      | `server/src/controllers/authController.js`   | `client/src/features/auth/AuthPage.jsx`    |
+| `DELETE` | `/api/account`      | Deletes user profile, data, and Supabase Auth user | `server/src/controllers/authController.js`   | `client/src/features/auth/AccountPage.jsx` |
 
 ---
 
@@ -78,6 +81,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **Phase 2:** Added Supabase JWT verification middleware (`auth.js`), `requireRole` RBAC, Postgres-backed serverless rate limiter (`rateLimit.js`), `security_events` logging, `GET /api/auth/me`, `POST /api/auth/onboard`, `DELETE /api/account`, client `supabaseClient.js`, `AuthPage` (email, magic link, Google Sign-In, role, consent), `AccountPage`, UI primitives (`Input`, `Card`, `Badge`, `Toast`), and auth/RBAC/rate-limit/axe tests.
 - **Phase 1:** Added plain-SQL schema migrations (`001_initial_schema.sql`, `002_rls_policies.sql`, `003_functions.sql`), Hyderabad demo seed (`seed.sql`), `pg` pool + migration/seed runners, pure `pricing.js`, `freshness.js`, and `pickupCode.js` utilities with unit and RLS tests; updated default `GEMINI_MODEL` to `gemini-3.8-flash`.
 - **Phase 0:** Initialized git repository, monorepo skeleton (`client`, `server`, `api`), quality gates (ESLint, Prettier, Vitest, Husky, GitHub Actions CI, Gitleaks), `GET /api/health`, accessible client shell, `SCORECARD.md`, `PROBLEM_STATEMENT.md`, `AGENT_BRIEF.md`, and `docs/REQUIREMENTS_TRACE.md`.
 
@@ -279,3 +283,32 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 - **What they are:** Vitest + React Testing Library + `jest-axe` setup and tests verifying the home shell renders and has zero accessibility violations.
 - **Why they exist:** Enforces accessibility and UI tests in the same phase as code.
+
+---
+
+### Phase 2 Auth & Account Files
+
+#### `server/src/config/supabase.js`
+
+- **What it is:** Server-only Supabase admin client using `SUPABASE_SERVICE_ROLE_KEY`.
+- **Why it exists:** Verifies user JWTs and deletes Supabase Auth users without ever exposing the service key to the client.
+
+#### `server/src/data/profileData.js`, `rateLimitData.js`, `securityEventData.js`
+
+- **What they are:** Pure SQL data-access modules for `profiles`, `rate_limits`, and `security_events`.
+- **Why they exist:** Keeps all SQL out of routes, controllers, and services.
+
+#### `server/src/middleware/auth.js` & `server/src/middleware/rateLimit.js`
+
+- **What they are:** `requireAuth` (JWT verification), `requireRole` (RBAC), and `rateLimit` (Postgres-backed serverless rate limiter).
+- **Why they exist:** Protects routes against unauthorized access, role escalation, and request floods.
+
+#### `server/src/services/authService.js`, `server/src/controllers/authController.js`, `server/src/routes/auth.js`, `server/src/routes/account.js`, & `server/tests/auth.test.js`
+
+- **What they are:** Layered onboarding, profile lookup, and account deletion endpoints plus Vitest + Supertest tests for JWT, RBAC, validation, rate limiting, and deletion.
+- **Why they exist:** Implements secure authentication and data-deletion compliance.
+
+#### `client/src/services/supabaseClient.js`, `client/src/features/auth/*`, `client/src/components/ui/{Input,Card,Badge,Toast}.*`, & `client/tests/AuthPage.test.jsx`
+
+- **What they are:** Client Supabase login/logout helper, `useAuth` hook, `AuthPage` (email, magic link, Google Sign-In, role, consent), `AccountPage`, accessible UI wrappers, and `jest-axe` tests.
+- **Why they exist:** Gives customers and businesses a fast, accessible sign-in and account management flow.

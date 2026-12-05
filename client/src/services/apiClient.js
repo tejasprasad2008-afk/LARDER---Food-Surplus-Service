@@ -3,16 +3,20 @@ const API_BASE = '/api';
 /**
  * Performs a JSON request against the Express API and throws on error responses.
  * @param {string} path - API path starting with '/'.
- * @param {RequestInit} [options] - Fetch options.
+ * @param {RequestInit & { token?: string }} [options] - Fetch options and optional Bearer token.
  * @returns {Promise<unknown>} Parsed `data` payload from API envelope.
  */
 export async function apiRequest(path, options = {}) {
+  const { token, headers, ...rest } = options;
+  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
+
   const response = await fetch(`${API_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...authHeaders,
+      ...headers,
     },
-    ...options,
+    ...rest,
   });
 
   const payload = await response.json().catch(() => null);
