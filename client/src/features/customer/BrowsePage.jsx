@@ -8,6 +8,7 @@ import { Select } from '../../components/ui/Select.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { Toast } from '../../components/ui/Toast.jsx';
 import { ListingCard } from './ListingCard.jsx';
+import { HeroSlider } from './HeroSlider.jsx';
 import './BrowsePage.css';
 
 const MapView = lazy(() => import('./MapView.jsx'));
@@ -70,7 +71,9 @@ export function BrowsePage() {
 
   return (
     <section aria-labelledby="browse-heading">
-      <div className="impact-strip" role="region" aria-label="Community impact">
+      <HeroSlider />
+
+      <div id="deals-section" className="impact-strip" role="region" aria-label="Community impact">
         🌱 <strong>{mealsRescued}</strong> meals rescued in Hyderabad · Reduce food waste, get good
         food cheaply
       </div>
