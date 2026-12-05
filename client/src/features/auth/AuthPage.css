@@ -1,0 +1,63 @@
+.auth-container {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.auth-tabs > button {
+  flex: 1;
+}
+
+.auth-role-group {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.auth-role-options {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.auth-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  cursor: pointer;
+}
+
+.auth-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.auth-checkbox-row input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+
+.auth-divider {
+  text-align: center;
+  color: var(--color-text-muted);
+  margin: var(--space-4) 0;
+  font-size: var(--text-sm);
+}
+
+.auth-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

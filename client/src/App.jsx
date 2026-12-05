@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { apiRequest } from './services/apiClient.js';
 import { STRINGS } from './constants/strings.js';
 import { Button } from './components/ui/Button.jsx';
+import { useAuth } from './features/auth/useAuth.js';
+import { AuthPage } from './features/auth/AuthPage.jsx';
+import { AccountPage } from './features/auth/AccountPage.jsx';
 
 /**
  * Home placeholder page rendered during Phase 0 setup.
@@ -41,6 +44,8 @@ function HomePage() {
  * Root application component with semantic landmarks and skip link.
  */
 export function App() {
+  const auth = useAuth();
+
   return (
     <BrowserRouter>
       <div className="app-shell">
@@ -48,11 +53,23 @@ export function App() {
           {STRINGS.skipToMain}
         </a>
         <header className="app-header">
-          <strong>{STRINGS.appName}</strong> · {STRINGS.cityLabel}
+          <nav
+            aria-label="Primary navigation"
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+          >
+            <div>
+              <Link to="/">{STRINGS.appName}</Link> · {STRINGS.cityLabel}
+            </div>
+            <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
+              {auth.user ? <Link to="/account">Account</Link> : <Link to="/auth">Sign in</Link>}
+            </div>
+          </nav>
         </header>
         <main id="main-content" className="app-main" tabIndex={-1}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/auth" element={<AuthPage onSuccess={auth.refreshProfile} />} />
+            <Route path="/account" element={<AccountPage auth={auth} />} />
           </Routes>
         </main>
         <footer className="app-footer">{STRINGS.footerNote}</footer>
