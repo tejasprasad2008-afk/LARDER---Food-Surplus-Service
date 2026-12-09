@@ -9,25 +9,33 @@ import { HeroVideoSection } from './HeroVideoSection.jsx';
 
 const GALLERY_ITEMS = [
   {
-    src: '/images/gallery-1.svg',
-    alt: 'Artisan sourdough and daily loaves',
+    src: '/images/gallery-1.jpg',
+    alt: 'Sliced artisan sourdough loaf and rosemary garlic focaccia on ceramic plate',
     label: 'Bread & Loaves',
   },
-  { src: '/images/gallery-2.svg', alt: 'Flaky croissants and morning pastries', label: 'Pastries' },
-  { src: '/images/gallery-3.svg', alt: 'Celebration cake slices and tarts', label: 'Cakes' },
   {
-    src: '/images/gallery-4.svg',
-    alt: 'Freshly prepared sandwiches and wraps',
+    src: '/images/gallery-2.jpg',
+    alt: 'Flaky croissants, pain au chocolat, and pistachio buns on stoneware dish',
+    label: 'Pastries',
+  },
+  {
+    src: '/images/gallery-3.jpg',
+    alt: 'Dark chocolate truffle cake slice and fresh berry tart on ceramic plate',
+    label: 'Cakes',
+  },
+  {
+    src: '/images/gallery-4.jpg',
+    alt: 'Toasted sourdough sandwiches with grilled paneer, pesto, and crisp greens',
     label: 'Sandwiches',
   },
   {
-    src: '/images/gallery-5.svg',
-    alt: 'Warm millet and tiffin meal bowls',
+    src: '/images/gallery-5.jpg',
+    alt: 'Warm spiced golden millet and cashew bowl in a matte slate-blue bowl',
     label: 'Meals & Bowls',
   },
   {
-    src: '/images/gallery-6.svg',
-    alt: 'Curated closing-time café surprise packs',
+    src: '/images/gallery-6.jpg',
+    alt: 'Closing-time café pack with kraft bakery box, wrapped sandwich, and iced coffee',
     label: 'Café Combos',
   },
 ];

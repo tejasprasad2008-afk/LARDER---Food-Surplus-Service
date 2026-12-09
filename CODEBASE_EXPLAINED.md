@@ -100,6 +100,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **Gallery Studio Photos:** Sliced the 3×2 studio food sheet into `client/public/images/gallery-1.jpg` through `gallery-6.jpg` and wired them into `LandingPage.jsx`.
 - **Brand & Editorial UI:** Named the service **Larder**, added geometric `BrandMark` logo, stretched header/footer full-width edge-to-edge, and redesigned scrolled sections with warm `#faf8f5` / `#ffffff` studio bands and `#e6e2dc` hairline dividers.
 - **Phase 7:** Finalized `README.md` with Vercel + Supabase deployment guide, enforced `NODE_ENV=production` on `npm run build` (`153.04 kB` gzipped initial JS), completed 7-metric `SCORECARD.md` & `REQUIREMENTS_TRACE.md` audit, and tagged `phase-7-done`.
 - **Phase 6:** Fixed HeroSlider container-query scaling & dark-mode link contrast, added draft compliance pages (`/legal/privacy`, `/legal/terms`, `/legal/refunds`, `/legal/grievance`) with `jest-axe` tests, ran `EXPLAIN ANALYZE` on the browse query, and wrote `SECURITY.md`, `docs/PERFORMANCE.md`, `docs/ACCESSIBILITY.md`, `docs/GOOGLE_SERVICES.md`, and `docs/DEMO.md`.
