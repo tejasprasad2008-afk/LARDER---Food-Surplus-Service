@@ -403,9 +403,9 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 - **What they are:** Draft Privacy Notice, Terms of Use, Refund & Cancellation Policy, and Grievance Contact pages (marked "Draft — Needs legal review") plus `jest-axe` tests.
 - **Why they exist:** Satisfies transparency, consent, and legal-disclosure requirements.
 
-#### `client/src/features/landing/LandingPage.jsx`, `client/public/images/*.svg`, & `client/src/features/customer/LocationPage.jsx`
+#### `client/src/features/landing/{LandingPage,HeroVideoSection}.jsx`, `client/public/video/*`, `client/public/images/*.svg`, & `client/src/features/customer/LocationPage.jsx`
 
-- **What they are:** 8-section editorial Landing Page (`/` — Site Header, Hero with trust stats, What We Do, 6-image Gallery, 4-tier Plans, 3 Testimonials, Contact form + 3 channels, 3-column Footer) using Host Grotesk + `#2e5bff` cobalt accent on `#ffffff`/`#f7f6f6` grounds, plus Location Checking Page (`/location` — Gachibowli default + geolocation).
+- **What they are:** Scroll-scrubbed 3D exploded-view video hero (`HeroVideoSection.jsx` + `surplus-hero.mp4` + `surplus-hero-poster.jpg`), 8-section Landing Page (`/`), and Location Checking Page (`/location` — Gachibowli default + geolocation).
 - **Why they exist:** Separates marketing/onboarding from location selection and deals browsing (`/browse`).
 
 #### `SECURITY.md`, `docs/PERFORMANCE.md`, `docs/ACCESSIBILITY.md`, `docs/GOOGLE_SERVICES.md`, & `docs/DEMO.md`

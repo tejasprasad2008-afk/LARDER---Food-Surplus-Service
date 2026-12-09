@@ -5,6 +5,7 @@ import { apiRequest } from '../../services/apiClient.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Input } from '../../components/ui/Input.jsx';
 import { Toast } from '../../components/ui/Toast.jsx';
+import { HeroVideoSection } from './HeroVideoSection.jsx';
 
 const GALLERY_ITEMS = [
   {
@@ -116,41 +117,10 @@ export function LandingPage() {
 
   return (
     <div className="space-y-16 md:space-y-24">
-      {/* Section 2: Hero */}
-      <section aria-labelledby="hero-heading" className="space-y-8">
-        <div className="relative overflow-hidden rounded-lg bg-[#141314]">
-          <img
-            src="/images/hero-surplus.svg"
-            alt="Surplus bakery loaves and meal bowls ready for pickup in Hyderabad"
-            className="h-[320px] w-full object-cover md:h-[460px]"
-          />
-          <div className="inset-0 flex flex-col justify-center bg-[#141314]/85 p-6 text-[#fcfcfd] md:absolute md:max-w-xl md:bg-transparent md:p-12">
-            <h1
-              id="hero-heading"
-              className="m-0 text-[36px] leading-[1.1] font-medium tracking-tight md:text-[48px]"
-            >
-              Good food rescued before closing time.
-            </h1>
-            <p className="mt-4 text-base text-[#fcfcfd]/85">
-              Reduce food waste, and help people get good food cheaply across Hyderabad.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                to="/location"
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#2e5bff] px-6 py-2.5 text-sm font-semibold text-[#fcfcfd] hover:bg-[#1e46d8]"
-              >
-                Find Surplus Deals
-              </Link>
-              <Link
-                to="/auth"
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#fcfcfd]/40 bg-[#141314]/60 px-6 py-2.5 text-sm font-semibold text-[#fcfcfd] hover:bg-[#fcfcfd]/10"
-              >
-                List Your Surplus
-              </Link>
-            </div>
-          </div>
-        </div>
+      {/* Section 2: Scroll-scrubbed 3D Exploded-View Video Hero + Trust Numbers */}
+      <HeroVideoSection />
 
+      <section aria-label="Marketplace trust and key metrics">
         <div className="flex flex-col justify-between gap-6 border-b border-[#e0e0df] pb-8 md:flex-row md:items-end">
           <p className="m-0 max-w-md text-sm text-[#494949]">
             Trusted by local Hyderabad bakeries, cafés, and kitchens. Every listing shows the

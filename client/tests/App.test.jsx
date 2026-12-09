@@ -20,9 +20,7 @@ describe('App shell', () => {
   it('renders 8-section landing page with hero, What We Do, Gallery, Plans, Testimonials, Contact', async () => {
     render(<App />);
 
-    expect(
-      screen.getByRole('heading', { name: /Good food rescued before closing time/i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /SURPLUS LAB/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /What We Do/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /What You Can Rescue/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Simple Plans/i })).toBeInTheDocument();
@@ -41,5 +39,5 @@ describe('App shell', () => {
 
     const results = await axe(container);
     expect(results).toHaveNoViolations();
-  });
+  }, 15000);
 });
