@@ -55,7 +55,7 @@ export function HeroVideoSection() {
     <section
       ref={trackRef}
       aria-labelledby="hero-heading"
-      className="relative -mx-6 -mt-10 min-h-[180vh] bg-[#141314] md:-mt-14 md:min-h-[240vh]"
+      className="relative min-h-[200vh] w-full bg-[#141314] md:min-h-[250vh]"
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#141314]">
         <video
@@ -76,7 +76,7 @@ export function HeroVideoSection() {
         />
 
         {/* Editorial left callout (matches reference studio layout) */}
-        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1200px] flex-col justify-end px-6 pb-8 md:pb-12">
+        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1360px] flex-col justify-end px-6 pb-10 md:px-10 md:pb-14">
           <div className="mb-6 max-w-md space-y-3">
             <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-[#fcfcfd]/85 uppercase">
               <span className="inline-block h-px w-8 bg-[#fcfcfd]/60" />
@@ -119,7 +119,7 @@ export function HeroVideoSection() {
 
         {/* Exploded-view floating annotation (appears mid-scroll) */}
         <div
-          className={`pointer-events-none absolute top-24 right-6 max-w-xs rounded-xl border border-[#fcfcfd]/25 bg-[#141314]/80 p-4 text-xs text-[#fcfcfd] backdrop-blur-md transition-opacity duration-300 ${
+          className={`pointer-events-none absolute top-24 right-6 max-w-xs rounded-xl border border-[#fcfcfd]/25 bg-[#141314]/80 p-4 text-xs text-[#fcfcfd] backdrop-blur-md transition-opacity duration-300 md:right-10 ${
             showExplodedCallouts ? 'opacity-100' : 'opacity-0'
           }`}
         >

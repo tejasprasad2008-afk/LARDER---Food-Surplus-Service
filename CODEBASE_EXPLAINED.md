@@ -100,6 +100,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **Landing Redesign:** Added full-bleed `100vw × 100svh` scroll-scrubbed 3D exploded-view `HeroVideoSection.jsx`, overlaid transparent landing header (`AppShell` + `SubpageContainer` in `App.jsx`), and full-width alternating bands in `LandingPage.jsx`.
 - **Phase 7:** Finalized `README.md` with Vercel + Supabase deployment guide, enforced `NODE_ENV=production` on `npm run build` (`153.04 kB` gzipped initial JS), completed 7-metric `SCORECARD.md` & `REQUIREMENTS_TRACE.md` audit, and tagged `phase-7-done`.
 - **Phase 6:** Fixed HeroSlider container-query scaling & dark-mode link contrast, added draft compliance pages (`/legal/privacy`, `/legal/terms`, `/legal/refunds`, `/legal/grievance`) with `jest-axe` tests, ran `EXPLAIN ANALYZE` on the browse query, and wrote `SECURITY.md`, `docs/PERFORMANCE.md`, `docs/ACCESSIBILITY.md`, `docs/GOOGLE_SERVICES.md`, and `docs/DEMO.md`.
 - **Phase 5:** Added `GET /api/business/analytics` (`analyticsData.js`, `analyticsService.js`), lazy-loaded `AnalyticsPanel.jsx` with SVG bar chart + accessible table, 5-way simultaneous last-unit concurrency test (`concurrency.test.js`), lazy no-show & analytics test (`analytics.test.js`), and Playwright E2E + `@axe-core/playwright` suite (`e2e/marketplace.spec.js`).
@@ -300,7 +301,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 #### `client/src/App.jsx` & `client/src/main.jsx`
 
-- **What they are:** `main.jsx` mounts React; `App.jsx` sets up `BrowserRouter`, skip link, semantic landmarks (`header`, `main`, `footer`), and the Phase 0 home shell checking `/api/health`.
+- **What they are:** `main.jsx` mounts React; `App.jsx` (`AppShell`, `SubpageContainer`) sets up `BrowserRouter`, skip link, semantic landmarks (`header`, `main`, `footer`), floating transparent header on `/` over the full-bleed 3D hero, sticky header + `1360px` container on subpages, and mobile bottom navigation.
 - **Why it exists:** Establishes accessible routing and API connectivity from Phase 0.
 
 #### `client/tests/setup.js` & `client/tests/App.test.jsx`
