@@ -91,7 +91,7 @@ const TESTIMONIALS = [
 ];
 
 /**
- * 8-section landing page following the clean Host Grotesk + cobalt #2e5bff editorial system.
+ * 8-section landing page for Larder: full-bleed 3D hero + warm editorial studio sections.
  */
 export function LandingPage() {
   const [mealsRescued, setMealsRescued] = useState(0);
@@ -120,82 +120,109 @@ export function LandingPage() {
       {/* Section 2: Full-bleed Scroll-scrubbed 3D Exploded-View Video Hero */}
       <HeroVideoSection />
 
-      {/* Trust & Key Metrics Band */}
+      {/* Trust & Key Metrics Ledger */}
       <section
         aria-label="Marketplace trust and key metrics"
-        className="w-full bg-[#ffffff] py-14 md:py-20"
+        className="w-full bg-[#ffffff] py-20 md:py-24"
       >
-        <div className="mx-auto flex max-w-[1360px] flex-col justify-between gap-8 border-b border-[#e0e0df] px-6 pb-10 md:flex-row md:items-end md:px-10">
-          <p className="m-0 max-w-md text-sm text-[#494949]">
-            Trusted by local Hyderabad bakeries, cafés, and kitchens. Every listing shows the
-            seller&apos;s 14-digit FSSAI number and pickup window.
-          </p>
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-            <div>
-              <div className="text-3xl font-medium text-[#201f20]">{mealsRescued}</div>
-              <div className="text-xs text-[#606060]">Meals rescued</div>
-            </div>
-            <div>
-              <div className="text-3xl font-medium text-[#201f20]">8</div>
-              <div className="text-xs text-[#606060]">Seeded kitchens</div>
-            </div>
-            <div>
-              <div className="text-3xl font-medium text-[#201f20]">&lt; 30s</div>
-              <div className="text-xs text-[#606060]">Listing flow</div>
-            </div>
-            <div>
-              <div className="text-3xl font-medium text-[#201f20]">100%</div>
-              <div className="text-xs text-[#606060]">FSSAI disclosed</div>
+        <div className="mx-auto max-w-[1360px] px-6 md:px-12">
+          <div className="grid gap-12 border-b border-[#e6e2dc] pb-14 lg:grid-cols-12 lg:items-end">
+            <p className="m-0 max-w-md text-sm leading-relaxed text-[#494949] lg:col-span-4">
+              Trusted by local Hyderabad bakeries, cafés, and kitchens. Every listing discloses the
+              seller&apos;s 14-digit FSSAI registration and live pickup window.
+            </p>
+            <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
+              <div className="border-l border-[#e6e2dc] pl-5">
+                <div className="text-4xl font-normal tracking-tight text-[#201f20]">
+                  {mealsRescued}
+                </div>
+                <div className="mt-1 text-xs tracking-wider text-[#606060] uppercase">
+                  Meals rescued
+                </div>
+              </div>
+              <div className="border-l border-[#e6e2dc] pl-5">
+                <div className="text-4xl font-normal tracking-tight text-[#201f20]">8</div>
+                <div className="mt-1 text-xs tracking-wider text-[#606060] uppercase">
+                  Seeded kitchens
+                </div>
+              </div>
+              <div className="border-l border-[#e6e2dc] pl-5">
+                <div className="text-4xl font-normal tracking-tight text-[#201f20]">&lt; 30s</div>
+                <div className="mt-1 text-xs tracking-wider text-[#606060] uppercase">
+                  Listing flow
+                </div>
+              </div>
+              <div className="border-l border-[#e6e2dc] pl-5">
+                <div className="text-4xl font-normal tracking-tight text-[#201f20]">100%</div>
+                <div className="mt-1 text-xs tracking-wider text-[#606060] uppercase">
+                  FSSAI disclosed
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 3: About */}
-      <section aria-labelledby="about-heading" className="w-full bg-[#ffffff] pb-16 md:pb-24">
-        <div className="mx-auto max-w-[1360px] space-y-6 px-6 md:px-10">
-          <h2
-            id="about-heading"
-            className="text-sm font-semibold tracking-wide text-[#2e5bff] uppercase"
-          >
-            What We Do
-          </h2>
-          <p className="m-0 max-w-3xl text-2xl leading-snug font-medium text-[#201f20] md:text-4xl">
-            Every evening, bakeries and cafés in Gachibowli, Madhapur, HITEC City, and Banjara Hills
-            have fresh unsold food left at closing.
-          </p>
-          <div className="grid gap-8 pt-2 text-base text-[#494949] md:grid-cols-2">
-            <p className="m-0">
-              Instead of discarding edible bread, pastries, sandwiches, and tiffin bowls, verified
-              kitchens publish surplus quantities in under 30 seconds. Prices drop linearly toward a
-              floor price as the pickup window closes.
+      {/* Section 3: About (Editorial 12-column split) */}
+      <section aria-labelledby="about-heading" className="w-full bg-[#ffffff] pb-24 md:pb-32">
+        <div className="mx-auto grid max-w-[1360px] gap-10 px-6 md:px-12 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2
+              id="about-heading"
+              className="m-0 text-xs font-semibold tracking-[0.18em] text-[#2e5bff] uppercase"
+            >
+              What We Do
+            </h2>
+          </div>
+          <div className="space-y-10 lg:col-span-8">
+            <p className="m-0 text-2xl leading-snug font-normal tracking-tight text-[#201f20] md:text-4xl">
+              Every evening, bakeries and cafés in Gachibowli, Madhapur, HITEC City, and Banjara
+              Hills have fresh unsold food left at closing.
             </p>
-            <p className="m-0">
-              Customers check their neighbourhood (defaulting to Gachibowli), filter by diet type or
-              budget, reserve atomically without overselling, and collect at the counter with a
-              6-character QR pickup code.
-            </p>
+            <div className="grid gap-8 border-t border-[#e6e2dc] pt-8 text-base leading-relaxed text-[#494949] md:grid-cols-2">
+              <p className="m-0">
+                Instead of discarding edible bread, pastries, sandwiches, and tiffin bowls, verified
+                kitchens publish surplus quantities in under 30 seconds. Prices drop linearly toward
+                a floor price as the pickup window closes.
+              </p>
+              <p className="m-0">
+                Customers check their neighbourhood (defaulting to Gachibowli), filter by diet type
+                or budget, reserve atomically without overselling, and collect at the counter with a
+                6-character QR pickup code.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Section 4: Gallery (6 images) */}
-      <section aria-labelledby="gallery-heading" className="w-full bg-[#f7f6f6] py-16 md:py-24">
-        <div className="mx-auto max-w-[1360px] space-y-8 px-6 md:px-10">
-          <h2 id="gallery-heading" className="text-2xl font-medium text-[#201f20] md:text-3xl">
-            What You Can Rescue
-          </h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Section 4: Gallery (Minimal warm stone band, clean editorial frames) */}
+      <section aria-labelledby="gallery-heading" className="w-full bg-[#faf8f5] py-24 md:py-32">
+        <div className="mx-auto max-w-[1360px] space-y-12 px-6 md:px-12">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e6e2dc] pb-6">
+            <h2
+              id="gallery-heading"
+              className="m-0 text-2xl font-normal tracking-tight text-[#201f20] md:text-3xl"
+            >
+              What You Can Rescue
+            </h2>
+            <span className="text-xs tracking-widest text-[#606060] uppercase">
+              Daily Closing Categories
+            </span>
+          </div>
+          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {GALLERY_ITEMS.map((item) => (
-              <figure key={item.label} className="m-0 overflow-hidden rounded-lg bg-[#ffffff]">
-                <img
-                  src={item.src}
-                  alt={item.alt}
-                  loading="lazy"
-                  className="h-56 w-full object-cover"
-                />
-                <figcaption className="px-5 py-4 text-sm font-medium text-[#201f20]">
-                  {item.label}
+              <figure key={item.label} className="group m-0">
+                <div className="aspect-[4/3] overflow-hidden rounded-lg bg-[#efeae2]">
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <figcaption className="mt-4 flex items-center justify-between text-sm font-medium text-[#201f20]">
+                  <span>{item.label}</span>
+                  <span className="text-xs text-[#606060]">Pickup before close</span>
                 </figcaption>
               </figure>
             ))}
@@ -203,35 +230,43 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Section 5: Pricing (4 full-width plan rows) */}
-      <section aria-labelledby="pricing-heading" className="w-full bg-[#ffffff] py-16 md:py-24">
-        <div className="mx-auto max-w-[1360px] space-y-8 px-6 md:px-10">
-          <h2 id="pricing-heading" className="text-2xl font-medium text-[#201f20] md:text-3xl">
-            Simple Plans &amp; Access
-          </h2>
-          <div className="space-y-3">
+      {/* Section 5: Pricing (Minimal hairline-separated editorial ledger) */}
+      <section aria-labelledby="pricing-heading" className="w-full bg-[#ffffff] py-24 md:py-32">
+        <div className="mx-auto max-w-[1360px] space-y-12 px-6 md:px-12">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e6e2dc] pb-6">
+            <h2
+              id="pricing-heading"
+              className="m-0 text-2xl font-normal tracking-tight text-[#201f20] md:text-3xl"
+            >
+              Simple Plans &amp; Access
+            </h2>
+            <span className="text-xs tracking-widest text-[#606060] uppercase">
+              Zero Listing Fees for MVP
+            </span>
+          </div>
+          <div className="divide-y divide-[#e6e2dc] border-b border-[#e6e2dc]">
             {PLANS.map((plan) => (
               <div
                 key={plan.name}
-                className="flex flex-col justify-between gap-4 rounded-lg bg-[#f7f6f6] p-6 md:flex-row md:items-center"
+                className="flex flex-col justify-between gap-6 py-7 md:flex-row md:items-center"
               >
-                <div className="space-y-1">
+                <div className="max-w-xl space-y-1.5">
                   <div className="text-lg font-medium text-[#201f20]">{plan.name}</div>
-                  <p className="m-0 text-sm text-[#494949]">{plan.detail}</p>
+                  <p className="m-0 text-sm leading-relaxed text-[#494949]">{plan.detail}</p>
                 </div>
-                <div className="flex items-center justify-between gap-6 md:justify-end">
-                  <span className="text-lg font-medium text-[#201f20]">{plan.price}</span>
+                <div className="flex items-center justify-between gap-8 md:justify-end">
+                  <span className="text-base font-medium text-[#201f20]">{plan.price}</span>
                   {plan.to.startsWith('#') ? (
                     <a
                       href={plan.to}
-                      className="inline-flex min-h-11 items-center rounded-full bg-[#2e5bff] px-5 py-2 text-sm font-semibold text-[#fcfcfd] hover:bg-[#1e46d8]"
+                      className="inline-flex min-h-11 items-center rounded-full border border-[#201f20] px-6 py-2 text-xs font-semibold tracking-wider text-[#201f20] uppercase transition-colors hover:bg-[#201f20] hover:text-[#fcfcfd]"
                     >
                       {plan.cta}
                     </a>
                   ) : (
                     <Link
                       to={plan.to}
-                      className="inline-flex min-h-11 items-center rounded-full bg-[#2e5bff] px-5 py-2 text-sm font-semibold text-[#fcfcfd] hover:bg-[#1e46d8]"
+                      className="inline-flex min-h-11 items-center rounded-full bg-[#2e5bff] px-6 py-2 text-xs font-semibold tracking-wider text-[#fcfcfd] uppercase transition-colors hover:bg-[#1e46d8]"
                     >
                       {plan.cta}
                     </Link>
@@ -243,26 +278,36 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Section 6: Testimonials (3 rows, quote + author/role column) */}
+      {/* Section 6: Testimonials (Spacious 3-column editorial quotes) */}
       <section
         aria-labelledby="testimonials-heading"
-        className="w-full bg-[#f7f6f6] py-16 md:py-24"
+        className="w-full bg-[#faf8f5] py-24 md:py-32"
       >
-        <div className="mx-auto max-w-[1360px] space-y-8 px-6 md:px-10">
-          <h2 id="testimonials-heading" className="text-2xl font-medium text-[#201f20] md:text-3xl">
-            Across Hyderabad
-          </h2>
-          <div className="space-y-4">
+        <div className="mx-auto max-w-[1360px] space-y-12 px-6 md:px-12">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e6e2dc] pb-6">
+            <h2
+              id="testimonials-heading"
+              className="m-0 text-2xl font-normal tracking-tight text-[#201f20] md:text-3xl"
+            >
+              Across Hyderabad
+            </h2>
+            <span className="text-xs tracking-widest text-[#606060] uppercase">
+              Seeded Community Voices
+            </span>
+          </div>
+          <div className="grid gap-10 md:grid-cols-3">
             {TESTIMONIALS.map((t) => (
               <div
                 key={t.name}
-                className="grid gap-4 rounded-lg bg-[#ffffff] p-6 md:grid-cols-[2fr_1fr] md:items-center"
+                className="flex flex-col justify-between gap-8 border-t border-[#e6e2dc] pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-8"
               >
-                <blockquote className="m-0 text-base text-[#201f20]">“{t.quote}”</blockquote>
+                <blockquote className="m-0 text-base leading-relaxed text-[#201f20]">
+                  “{t.quote}”
+                </blockquote>
                 <div className="flex items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2e5bff] text-xs font-semibold text-[#fcfcfd]"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#d6d1c9] bg-[#ffffff] text-xs font-semibold text-[#201f20]"
                   >
                     {t.initials}
                   </span>
@@ -277,18 +322,61 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Section 7: Contact (form beside 3 channels) */}
+      {/* Section 7: Contact (Minimal 12-column editorial split) */}
       <section
         id="contact"
         aria-labelledby="contact-heading"
-        className="w-full bg-[#ffffff] py-16 md:py-24"
+        className="w-full bg-[#ffffff] py-24 md:py-32"
       >
-        <div className="mx-auto max-w-[1360px] space-y-8 px-6 md:px-10">
-          <h2 id="contact-heading" className="text-2xl font-medium text-[#201f20] md:text-3xl">
-            Get in Touch
-          </h2>
-          <div className="grid gap-8 rounded-lg bg-[#f7f6f6] p-6 md:grid-cols-2 md:p-10">
-            <form onSubmit={handleContactSubmit}>
+        <div className="mx-auto grid max-w-[1360px] gap-14 px-6 md:px-12 lg:grid-cols-12">
+          <div className="space-y-8 lg:col-span-5">
+            <div className="space-y-3">
+              <h2
+                id="contact-heading"
+                className="m-0 text-2xl font-normal tracking-tight text-[#201f20] md:text-3xl"
+              >
+                Get in Touch
+              </h2>
+              <p className="m-0 text-sm leading-relaxed text-[#494949]">
+                Questions about onboarding your bakery, FSSAI verification, or surplus pickup in
+                Hyderabad? Reach our team directly.
+              </p>
+            </div>
+
+            <div className="divide-y divide-[#e6e2dc] border-y border-[#e6e2dc]">
+              <div className="flex items-start gap-4 py-5">
+                <Mail className="mt-0.5 h-5 w-5 text-[#2e5bff]" aria-hidden="true" />
+                <div>
+                  <div className="text-sm font-semibold text-[#201f20]">Email Support</div>
+                  <div className="text-sm text-[#494949]">hello@surplusmarket.example</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 py-5">
+                <MapPin className="mt-0.5 h-5 w-5 text-[#2e5bff]" aria-hidden="true" />
+                <div>
+                  <div className="text-sm font-semibold text-[#201f20]">Hyderabad Hub</div>
+                  <div className="text-sm text-[#494949]">Gachibowli, Hyderabad, Telangana</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-4 py-5">
+                <ShieldAlert className="mt-0.5 h-5 w-5 text-[#2e5bff]" aria-hidden="true" />
+                <div>
+                  <div className="text-sm font-semibold text-[#201f20]">
+                    Food Safety &amp; Grievance
+                  </div>
+                  <Link
+                    className="text-sm font-semibold text-[#2e5bff] underline"
+                    to="/legal/grievance"
+                  >
+                    Contact Grievance Officer
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-lg bg-[#faf8f5] p-6 md:p-10 lg:col-span-7">
+            <form onSubmit={handleContactSubmit} className="space-y-2">
               <Toast tone="success">{contactSent}</Toast>
               <Input
                 label="Your name"
@@ -309,8 +397,8 @@ export function LandingPage() {
                 </label>
                 <textarea
                   id="contact-message"
-                  rows={3}
-                  className="rounded-lg border border-[#e0e0df] bg-white p-3 text-base text-[#201f20]"
+                  rows={4}
+                  className="rounded-lg border border-[#e6e2dc] bg-[#ffffff] p-3 text-base text-[#201f20]"
                   value={contactMsg}
                   onChange={(e) => setContactMsg(e.target.value)}
                   required
@@ -318,38 +406,6 @@ export function LandingPage() {
               </div>
               <Button type="submit">Send Message</Button>
             </form>
-
-            <div className="space-y-4">
-              <h3 className="m-0 text-lg font-medium text-[#201f20]">Reach Our Team</h3>
-              <div className="flex items-start gap-3 rounded-lg bg-white p-4">
-                <Mail className="mt-0.5 h-5 w-5 text-[#2e5bff]" aria-hidden="true" />
-                <div>
-                  <div className="text-sm font-semibold text-[#201f20]">Email Support</div>
-                  <div className="text-sm text-[#494949]">hello@surplusmarket.example</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 rounded-lg bg-white p-4">
-                <MapPin className="mt-0.5 h-5 w-5 text-[#2e5bff]" aria-hidden="true" />
-                <div>
-                  <div className="text-sm font-semibold text-[#201f20]">Hyderabad Hub</div>
-                  <div className="text-sm text-[#494949]">Gachibowli, Hyderabad, Telangana</div>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 rounded-lg bg-white p-4">
-                <ShieldAlert className="mt-0.5 h-5 w-5 text-[#2e5bff]" aria-hidden="true" />
-                <div>
-                  <div className="text-sm font-semibold text-[#201f20]">
-                    Food Safety &amp; Grievance
-                  </div>
-                  <Link
-                    className="text-sm font-semibold text-[#2e5bff] underline"
-                    to="/legal/grievance"
-                  >
-                    Contact Grievance Officer
-                  </Link>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>

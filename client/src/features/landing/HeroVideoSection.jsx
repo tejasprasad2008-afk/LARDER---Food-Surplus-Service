@@ -105,9 +105,9 @@ export function HeroVideoSection() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h1
               id="hero-heading"
-              className="m-0 text-4xl leading-none font-bold tracking-[0.06em] text-[#fcfcfd] uppercase sm:text-6xl md:text-7xl"
+              className="m-0 text-4xl leading-none font-bold tracking-[0.08em] text-[#fcfcfd] uppercase sm:text-6xl md:text-7xl"
             >
-              SURPLUS LAB
+              LARDER
             </h1>
 
             <div className="flex items-center gap-3 rounded-full border border-[#fcfcfd]/25 bg-[#141314]/75 px-4 py-2 text-xs font-medium text-[#fcfcfd] backdrop-blur-xs">

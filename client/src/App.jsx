@@ -61,6 +61,35 @@ function SubpageContainer({ children }) {
 }
 
 /**
+ * Minimal geometric bowl + leaf mark for the Larder brand.
+ */
+function BrandMark() {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M8.5 8.5c0-2 1.5-3.5 3.5-3.5 0 2-1.5 3.5-3.5 3.5Zm4 0c0-1.6 1.2-2.8 2.8-2.8 0 1.6-1.2 2.8-2.8 2.8Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/**
  * Inner router shell that switches header styling between full-bleed landing and subpages.
  */
 function AppShell({ auth }) {
@@ -73,35 +102,40 @@ function AppShell({ auth }) {
         {STRINGS.skipToMain}
       </a>
 
-      {/* Site header: transparent overlay on the full-screen video hero, solid bar on subpages */}
+      {/* Site header: full-width stretched minimal bar */}
       <header
         className={
           isLanding
-            ? 'fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-[#141314]/85 via-[#141314]/45 to-transparent text-[#fcfcfd]'
-            : 'sticky top-0 z-40 border-b border-[#e0e0df] bg-[#ffffff]/95 text-[#201f20] backdrop-blur-md'
+            ? 'fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-[#141314]/80 via-[#141314]/35 to-transparent text-[#fcfcfd]'
+            : 'sticky top-0 z-40 border-b border-[#e6e2dc] bg-[#ffffff]/95 text-[#201f20] backdrop-blur-md'
         }
       >
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-4 px-6 py-4 md:px-10">
+        <div className="flex w-full items-center justify-between gap-6 px-6 py-4 md:px-12">
           <Link
             to="/"
-            className={`text-lg font-semibold tracking-tight no-underline ${
+            className={`inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight no-underline ${
               isLanding ? 'text-[#fcfcfd]' : 'text-[#201f20]'
             }`}
           >
-            {STRINGS.appName} ·{' '}
-            <span className={isLanding ? 'text-[#8fa8ff]' : 'text-[#2e5bff]'}>
-              {STRINGS.cityLabel}
+            <BrandMark />
+            <span>{STRINGS.appName}</span>
+            <span
+              className={`hidden text-xs font-normal tracking-widest uppercase sm:inline ${
+                isLanding ? 'text-[#fcfcfd]/70' : 'text-[#606060]'
+              }`}
+            >
+              · {STRINGS.cityLabel}
             </span>
           </Link>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-7 text-sm font-medium md:flex"
+            className="hidden items-center gap-9 text-sm font-medium tracking-wide md:flex"
           >
             <Link
               className={`transition-colors ${
                 isLanding
-                  ? 'text-[#fcfcfd]/90 hover:text-[#ffffff]'
+                  ? 'text-[#fcfcfd]/85 hover:text-[#ffffff]'
                   : 'text-[#494949] hover:text-[#2e5bff]'
               }`}
               to="/location"
@@ -111,7 +145,7 @@ function AppShell({ auth }) {
             <Link
               className={`transition-colors ${
                 isLanding
-                  ? 'text-[#fcfcfd]/90 hover:text-[#ffffff]'
+                  ? 'text-[#fcfcfd]/85 hover:text-[#ffffff]'
                   : 'text-[#494949] hover:text-[#2e5bff]'
               }`}
               to="/browse"
@@ -121,7 +155,7 @@ function AppShell({ auth }) {
             <Link
               className={`transition-colors ${
                 isLanding
-                  ? 'text-[#fcfcfd]/90 hover:text-[#ffffff]'
+                  ? 'text-[#fcfcfd]/85 hover:text-[#ffffff]'
                   : 'text-[#494949] hover:text-[#2e5bff]'
               }`}
               to="/reservations"
@@ -131,7 +165,7 @@ function AppShell({ auth }) {
             <Link
               className={`transition-colors ${
                 isLanding
-                  ? 'text-[#fcfcfd]/90 hover:text-[#ffffff]'
+                  ? 'text-[#fcfcfd]/85 hover:text-[#ffffff]'
                   : 'text-[#494949] hover:text-[#2e5bff]'
               }`}
               to="/business"
@@ -143,10 +177,10 @@ function AppShell({ auth }) {
           <div className="flex items-center gap-3">
             {auth.user ? (
               <Link
-                className={`inline-flex min-h-11 items-center rounded-full px-5 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-10 items-center rounded-full px-5 text-xs font-semibold tracking-wider uppercase transition-colors ${
                   isLanding
-                    ? 'border border-[#fcfcfd]/40 bg-[#141314]/60 text-[#fcfcfd] backdrop-blur-xs hover:bg-[#fcfcfd] hover:text-[#141314]'
-                    : 'bg-[#f7f6f6] text-[#201f20] hover:bg-[#e0e0df]'
+                    ? 'border border-[#fcfcfd]/45 bg-[#141314]/55 text-[#fcfcfd] backdrop-blur-xs hover:bg-[#fcfcfd] hover:text-[#141314]'
+                    : 'border border-[#e6e2dc] bg-[#faf8f5] text-[#201f20] hover:bg-[#e6e2dc]'
                 }`}
                 to="/account"
               >
@@ -154,7 +188,11 @@ function AppShell({ auth }) {
               </Link>
             ) : (
               <Link
-                className="inline-flex min-h-11 items-center rounded-full bg-[#2e5bff] px-5 text-sm font-semibold text-[#fcfcfd] transition-colors hover:bg-[#1e46d8]"
+                className={`inline-flex min-h-10 items-center rounded-full px-5 text-xs font-semibold tracking-wider uppercase transition-colors ${
+                  isLanding
+                    ? 'bg-[#fcfcfd] text-[#141314] hover:bg-[#e6e2dc]'
+                    : 'bg-[#2e5bff] text-[#fcfcfd] hover:bg-[#1e46d8]'
+                }`}
                 to="/auth"
               >
                 Sign in
@@ -266,70 +304,76 @@ function AppShell({ auth }) {
         </Suspense>
       </main>
 
-      {/* Section 8: Footer (full-width band with 1360px inner grid) */}
-      <footer className="border-t border-[#e0e0df] bg-[#f7f6f6] px-6 pt-12 pb-24 text-[#494949] md:px-10 md:pb-12">
-        <div className="mx-auto max-w-[1360px] space-y-10">
-          <div className="grid gap-8 sm:grid-cols-3">
+      {/* Section 8: Footer (full-width minimal dark editorial footer) */}
+      <footer className="bg-[#141314] px-6 pt-16 pb-24 text-[#b8b4ad] md:px-12 md:pb-14">
+        <div className="mx-auto max-w-[1360px] space-y-14">
+          <div className="grid gap-10 sm:grid-cols-3">
             <div>
-              <h2 className="mb-3 text-sm font-semibold text-[#201f20]">Explore</h2>
-              <ul className="m-0 list-none space-y-2 p-0 text-sm">
+              <h2 className="mb-4 text-xs font-semibold tracking-widest text-[#fcfcfd] uppercase">
+                Explore
+              </h2>
+              <ul className="m-0 list-none space-y-2.5 p-0 text-sm">
                 <li>
-                  <Link className="hover:text-[#2e5bff]" to="/location">
+                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/location">
                     Check Location
                   </Link>
                 </li>
                 <li>
-                  <Link className="hover:text-[#2e5bff]" to="/browse">
+                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/browse">
                     Nearby Surplus Deals
                   </Link>
                 </li>
                 <li>
-                  <Link className="hover:text-[#2e5bff]" to="/reservations">
+                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/reservations">
                     My Reservations
                   </Link>
                 </li>
               </ul>
             </div>
             <div>
-              <h2 className="mb-3 text-sm font-semibold text-[#201f20]">For Kitchens</h2>
-              <ul className="m-0 list-none space-y-2 p-0 text-sm">
+              <h2 className="mb-4 text-xs font-semibold tracking-widest text-[#fcfcfd] uppercase">
+                For Kitchens
+              </h2>
+              <ul className="m-0 list-none space-y-2.5 p-0 text-sm">
                 <li>
-                  <Link className="hover:text-[#2e5bff]" to="/auth">
+                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/auth">
                     Business Sign Up
                   </Link>
                 </li>
                 <li>
-                  <Link className="hover:text-[#2e5bff]" to="/business">
+                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/business">
                     Business Dashboard
                   </Link>
                 </li>
                 <li>
-                  <a className="hover:text-[#2e5bff]" href="/#contact">
+                  <a className="transition-colors hover:text-[#fcfcfd]" href="/#contact">
                     Partner Support
                   </a>
                 </li>
               </ul>
             </div>
             <div>
-              <h2 className="mb-3 text-sm font-semibold text-[#201f20]">Legal &amp; Compliance</h2>
-              <ul className="m-0 list-none space-y-2 p-0 text-sm">
+              <h2 className="mb-4 text-xs font-semibold tracking-widest text-[#fcfcfd] uppercase">
+                Legal &amp; Compliance
+              </h2>
+              <ul className="m-0 list-none space-y-2.5 p-0 text-sm">
                 <li>
-                  <Link className="hover:text-[#2e5bff]" to="/legal/privacy">
+                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/legal/privacy">
                     Privacy Notice
                   </Link>
                 </li>
                 <li>
-                  <Link className="hover:text-[#2e5bff]" to="/legal/terms">
+                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/legal/terms">
                     Terms of Use
                   </Link>
                 </li>
                 <li>
-                  <Link className="hover:text-[#2e5bff]" to="/legal/refunds">
+                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/legal/refunds">
                     Refund &amp; Cancellation
                   </Link>
                 </li>
                 <li>
-                  <Link className="hover:text-[#2e5bff]" to="/legal/grievance">
+                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/legal/grievance">
                     Grievance Contact
                   </Link>
                 </li>
@@ -337,20 +381,23 @@ function AppShell({ auth }) {
             </div>
           </div>
 
-          <div className="border-t border-[#e0e0df] pt-8">
-            <div className="text-2xl font-medium tracking-tight text-[#201f20]">
-              {STRINGS.appName}
+          <div className="border-t border-[#2a2826] pt-10">
+            <div className="flex items-center gap-3 text-2xl font-medium tracking-tight text-[#fcfcfd]">
+              <BrandMark />
+              <span>{STRINGS.appName}</span>
             </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-[#606060]">
-              <span>© {new Date().getFullYear()} Local Surplus Marketplace · Hyderabad</span>
-              <div className="flex gap-4">
-                <a className="hover:text-[#2e5bff]" href="#top">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#9c9890]">
+              <span>
+                © {new Date().getFullYear()} {STRINGS.footerNote}
+              </span>
+              <div className="flex gap-6">
+                <a className="transition-colors hover:text-[#fcfcfd]" href="#top">
                   Instagram
                 </a>
-                <a className="hover:text-[#2e5bff]" href="#top">
+                <a className="transition-colors hover:text-[#fcfcfd]" href="#top">
                   LinkedIn
                 </a>
-                <a className="hover:text-[#2e5bff]" href="#top">
+                <a className="transition-colors hover:text-[#fcfcfd]" href="#top">
                   X
                 </a>
               </div>
