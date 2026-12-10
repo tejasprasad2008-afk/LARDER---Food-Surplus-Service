@@ -1,3 +1,5 @@
+![Larder — Hyderabad Surplus Food Marketplace](docs/screenshots/00-larder-banner.jpg)
+
 # Larder — Hyderabad Surplus Food Marketplace
 
 **Live App:** [https://foodapp-one-jet.vercel.app](https://foodapp-one-jet.vercel.app)  
