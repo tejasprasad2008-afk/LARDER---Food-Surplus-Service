@@ -27,3 +27,12 @@ npm-debug.log*
 .idea/
 *.swp
 .vercel
+
+# Markdown files (keep SECURITY.md; .js, .json, .prettierrc, .yml remain tracked)
+*.md
+!SECURITY.md
+!*.js
+!*.json
+!.prettierrc
+!*.yml
+!*.yaml
