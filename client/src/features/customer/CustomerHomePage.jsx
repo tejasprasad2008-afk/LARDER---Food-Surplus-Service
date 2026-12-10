@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, MapPin, ShoppingBag } from 'lucide-react';
 import { apiRequest } from '../../services/apiClient.js';
-import { getDevSeedListings } from '../../data/devSeedListings.js';
+import { getDevSeedListings, getDevSeedReservations } from '../../data/devSeedListings.js';
 import { useCountdownNow } from '../../hooks/useCountdownNow.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Card } from '../../components/ui/Card.jsx';
@@ -83,7 +83,7 @@ export function CustomerHomePage({ auth }) {
             ? apiListings
             : getDevSeedListings(area).filter((d) => !category || d.category === category);
         setListings(fallback);
-        setReservations(resRes.reservations || []);
+        setReservations([...getDevSeedReservations(), ...(resRes.reservations || [])]);
         setError('');
       })
       .catch((err) => {

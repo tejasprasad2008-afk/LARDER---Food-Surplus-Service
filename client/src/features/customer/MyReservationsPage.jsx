@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { apiRequest } from '../../services/apiClient.js';
+import { cancelDevSeedReservation, getDevSeedReservations } from '../../data/devSeedListings.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Card } from '../../components/ui/Card.jsx';
@@ -61,9 +62,14 @@ export function MyReservationsPage({ auth }) {
     setLoading(true);
     try {
       const data = await apiRequest('/reservations/mine', { token: auth.accessToken });
-      setItems(data.reservations || []);
+      setItems([...getDevSeedReservations(), ...(data.reservations || [])]);
     } catch (err) {
-      setError(err.message || 'Could not load reservations');
+      const devRes = getDevSeedReservations();
+      if (devRes.length > 0) {
+        setItems(devRes);
+      } else {
+        setError(err.message || 'Could not load reservations');
+      }
     } finally {
       setLoading(false);
     }
@@ -94,10 +100,14 @@ export function MyReservationsPage({ auth }) {
     setError('');
     setStatusMsg('');
     try {
-      await apiRequest(`/reservations/${id}/cancel`, {
-        method: 'POST',
-        token: auth.accessToken,
-      });
+      if (id?.startsWith('dev-res-') && import.meta.env.DEV) {
+        cancelDevSeedReservation(id);
+      } else {
+        await apiRequest(`/reservations/${id}/cancel`, {
+          method: 'POST',
+          token: auth.accessToken,
+        });
+      }
       setItems((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'cancelled' } : r)));
       setStatusMsg('Reservation cancelled.');
     } catch (err) {

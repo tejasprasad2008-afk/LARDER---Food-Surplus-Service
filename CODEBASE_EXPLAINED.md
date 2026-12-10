@@ -100,6 +100,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **Dev-Seed Listing Detail & Buy Simulation:** Updated `devSeedListings.js`, `ListingDetailPage.jsx`, `MyReservationsPage.jsx`, and `CustomerHomePage.jsx` so `dev-seed-*` deals render full details (photo, FSSAI, countdown, allergens) and simulate reservation, QR pickup code, and cancellation in local dev.
 - **8-Bit Chef Cat Mascot:** Sliced 8 transparent pixel-art poses (`client/public/mascot/cat-1.png`–`cat-8.png`) and added lazy-loaded `LarderCatMascot.jsx` (sit, walk, float/fly, steal bread, eat with crumbs, wriggle).
 - **Larder Frontend Redesign & Role Routing:** Implemented Larder design tokens (`#14532D`, `#F2A10B`, `#C2371B`, `#1C1917`, `#F3F6F1`, `Bricolage Grotesque`, `Figtree`), `LarderLogo` + `favicon.svg`, transparent-to-white scroll header (`88px`/`68px`), role redirects (`/` -> `/home` or `/dashboard`) with loading skeleton, `CustomerHomePage.jsx`, `BrowsePage.jsx` chip filters + mobile bottom sheet, isolated `devSeedListings.js`, server-side `requireRole('customer')` on reservations, and role/sign-out tests.
 - **Gallery Studio Photos:** Sliced the 3×2 studio food sheet into `client/public/images/gallery-1.jpg` through `gallery-6.jpg` and wired them into `LandingPage.jsx`.
