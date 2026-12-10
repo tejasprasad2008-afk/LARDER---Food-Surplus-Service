@@ -5,12 +5,12 @@ import {
   postReservation,
 } from '../controllers/customerController.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, requireRole } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rateLimit.js';
 
 const router = Router();
 
-router.use(requireAuth);
+router.use(requireAuth, requireRole('customer'));
 
 router.post(
   '/',

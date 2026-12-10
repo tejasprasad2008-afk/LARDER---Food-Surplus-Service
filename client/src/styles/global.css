@@ -6,34 +6,32 @@
   box-sizing: border-box;
 }
 
-:root {
-  --ground-page: #ffffff;
-  --ground-alt: #f7f6f6;
-  --text-primary: #201f20;
-  --text-secondary: #494949;
-  --text-muted: #606060;
-  --ground-inverse: #141314;
-  --text-inverse: #fcfcfd;
-  --accent: #2e5bff;
-  --hairline: #e0e0df;
-}
-
 body {
   margin: 0;
-  font-family:
-    'Host Grotesk',
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.5;
-  background-color: var(--ground-page);
-  color: var(--text-primary);
+  line-height: 1.55;
+  background-color: var(--color-white);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
 
+@media (min-width: 768px) {
+  body {
+    font-size: 18px;
+  }
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+}
+
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--color-mango);
   outline-offset: 2px;
 }
 
@@ -41,13 +39,14 @@ body {
   position: absolute;
   left: -9999px;
   top: 0.5rem;
-  background: var(--accent);
-  color: var(--text-inverse);
-  padding: 0.5rem 1rem;
-  border-radius: 9999px;
+  background: var(--color-leaf);
+  color: var(--color-white);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-full);
   z-index: 60;
   text-decoration: none;
   font-weight: 600;
+  font-size: 1rem;
 }
 
 .skip-link:focus {

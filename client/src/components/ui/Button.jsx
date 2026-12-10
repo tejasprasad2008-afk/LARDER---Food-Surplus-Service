@@ -1,7 +1,7 @@
 /**
- * Accessible pill button wrapper with >= 44px touch target.
+ * Accessible pill button wrapper with >= 52px height and 17px semibold label.
  * @param {object} props
- * @param {'primary' | 'secondary' | 'danger'} [props.variant='primary']
+ * @param {'primary' | 'leaf' | 'secondary' | 'danger'} [props.variant='primary']
  * @param {'button' | 'submit' | 'reset'} [props.type='button']
  * @param {React.ReactNode} props.children
  */
@@ -13,15 +13,16 @@ export function Button({
   ...rest
 }) {
   const variantClasses = {
-    primary: 'bg-[#2e5bff] text-[#fcfcfd] hover:bg-[#1e46d8] border-transparent',
-    secondary: 'bg-[#f7f6f6] text-[#201f20] hover:bg-[#ebebea] border-[#e0e0df]',
-    danger: 'bg-red-700 text-[#fcfcfd] hover:bg-red-800 border-transparent',
+    primary: 'bg-[#F2A10B] text-[#1C1917] hover:bg-[#d98e07] border-transparent',
+    leaf: 'bg-[#14532D] text-[#FFFFFF] hover:bg-[#0f3f22] border-transparent',
+    secondary: 'bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F3F6F1] border-[#dce3d8]',
+    danger: 'bg-[#C2371B] text-[#FFFFFF] hover:bg-[#a12b14] border-transparent',
   };
 
   return (
     <button
       type={type}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-6 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
+      className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border px-6 py-3 text-[17px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
         variantClasses[variant] || variantClasses.primary
       } ${className}`.trim()}
       {...rest}

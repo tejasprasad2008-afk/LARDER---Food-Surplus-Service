@@ -57,6 +57,13 @@ export function useAuth() {
 
   const signOut = useCallback(async () => {
     if (supabase) await supabase.auth.signOut();
+    try {
+      sessionStorage.removeItem('surplus_location');
+      sessionStorage.removeItem('larder_area');
+      localStorage.removeItem('larder_last_listing_draft');
+    } catch {
+      // Ignore storage errors
+    }
     setSession(null);
     setProfile(null);
   }, []);

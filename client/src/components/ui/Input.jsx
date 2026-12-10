@@ -14,20 +14,20 @@ export function Input({ label, error = '', id, className = '', ...rest }) {
 
   return (
     <div className={`mb-4 flex flex-col gap-1.5 ${className}`.trim()}>
-      <label className="text-sm font-semibold text-slate-800" htmlFor={inputId}>
+      <label className="text-sm font-semibold text-[#1C1917]" htmlFor={inputId}>
         {label}
       </label>
       <input
         id={inputId}
-        className={`min-h-11 rounded-xl border bg-white px-3.5 py-2 text-base text-slate-900 shadow-xs transition-colors focus:border-emerald-700 ${
-          error ? 'border-red-600' : 'border-slate-300'
+        className={`min-h-[48px] rounded-xl border bg-[#FFFFFF] px-3.5 py-2 text-base text-[#1C1917] transition-colors focus:border-[#14532D] ${
+          error ? 'border-[#C2371B]' : 'border-[#dce3d8]'
         }`}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         {...rest}
       />
       {error ? (
-        <p id={errorId} className="m-0 text-sm font-medium text-red-700" role="alert">
+        <p id={errorId} className="m-0 text-sm font-medium text-[#C2371B]" role="alert">
           {error}
         </p>
       ) : null}

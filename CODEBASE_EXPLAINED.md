@@ -100,6 +100,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **Larder Frontend Redesign & Role Routing:** Implemented Larder design tokens (`#14532D`, `#F2A10B`, `#C2371B`, `#1C1917`, `#F3F6F1`, `Bricolage Grotesque`, `Figtree`), `LarderLogo` + `favicon.svg`, transparent-to-white scroll header (`88px`/`68px`), role redirects (`/` -> `/home` or `/dashboard`) with loading skeleton, `CustomerHomePage.jsx`, `BrowsePage.jsx` chip filters + mobile bottom sheet, isolated `devSeedListings.js`, server-side `requireRole('customer')` on reservations, and role/sign-out tests.
 - **Gallery Studio Photos:** Sliced the 3×2 studio food sheet into `client/public/images/gallery-1.jpg` through `gallery-6.jpg` and wired them into `LandingPage.jsx`.
 - **Brand & Editorial UI:** Named the service **Larder**, added geometric `BrandMark` logo, stretched header/footer full-width edge-to-edge, and redesigned scrolled sections with warm `#faf8f5` / `#ffffff` studio bands and `#e6e2dc` hairline dividers.
 - **Phase 7:** Finalized `README.md` with Vercel + Supabase deployment guide, enforced `NODE_ENV=production` on `npm run build` (`153.04 kB` gzipped initial JS), completed 7-metric `SCORECARD.md` & `REQUIREMENTS_TRACE.md` audit, and tagged `phase-7-done`.
@@ -302,7 +303,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 #### `client/src/App.jsx` & `client/src/main.jsx`
 
-- **What they are:** `main.jsx` mounts React; `App.jsx` (`AppShell`, `SubpageContainer`) sets up `BrowserRouter`, skip link, semantic landmarks (`header`, `main`, `footer`), floating transparent header on `/` over the full-bleed 3D hero, sticky header + `1360px` container on subpages, and mobile bottom navigation.
+- **What they are:** `main.jsx` mounts React; `App.jsx` (`AppShell`, `RootRoute`, `ProtectedRoute`, `AvatarMenu`, `LarderLogo`) enforces role-based redirects (`/` -> `/home` or `/dashboard`), renders a loading skeleton before session resolution, switches between a transparent-over-hero and solid scrolled header, and provides role-specific desktop and mobile bottom navigation.
 - **Why it exists:** Establishes accessible routing and API connectivity from Phase 0.
 
 #### `client/tests/setup.js` & `client/tests/App.test.jsx`
@@ -414,3 +415,22 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 - **What they are:** Threat model, real `EXPLAIN ANALYZE` & bundle-size notes, WCAG 2.2 AA checklist, Google Services fallback guide, and Hyderabad demo walkthrough.
 - **Why they exist:** Provides auditable documentation across all seven evaluation metrics.
+
+---
+
+### Larder Frontend Redesign & Role Routing
+
+#### `client/public/favicon.svg`, `client/index.html`, `client/src/styles/tokens.css`, & `client/src/styles/global.css`
+
+- **What they are:** Bold storage-jar-and-leaf favicon, Google Fonts (`Bricolage Grotesque` + `Figtree`), and Larder CSS custom properties (`#14532D`, `#F2A10B`, `#C2371B`, `#1C1917`, `#FFFFFF`, `#F3F6F1`, `8px` spacing scale, `52px` buttons, `48px` touch targets).
+- **Why they exist:** Keeps colour, typography, and spacing consistent across every screen and UI primitive (`Button`, `Badge`, `Card`, `Input`, `Select`, `CountdownChip`).
+
+#### `client/src/features/customer/CustomerHomePage.jsx` & `client/src/data/devSeedListings.js`
+
+- **What they are:** Signed-in customer home (`/home`) with greeting, area selector, active reservation banner + pickup code + countdown, closing-soon deals, nearby deals, category chips, past orders, and real savings counters (`> 0`). `devSeedListings.js` provides isolated `import.meta.env.DEV`-only sample Hyderabad deals with future pickup windows.
+- **Why they exist:** Gives signed-in customers an actionable pickup-first home screen and ensures local development shows realistic deals without leaking test data into production.
+
+#### `server/src/routes/reservations.js`
+
+- **What it is:** Enforces `requireAuth` and `requireRole('customer')` on `POST /api/reservations`, `GET /api/reservations/mine`, and `POST /api/reservations/:id/cancel`.
+- **Why it exists:** Ensures role boundaries are enforced on the Express API as well as in React routes.

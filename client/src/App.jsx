@@ -1,11 +1,33 @@
-import { Suspense, lazy } from 'react';
-import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Home, MapPin, ShoppingBag, Store, User } from 'lucide-react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import {
+  BrowserRouter,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import {
+  ChevronDown,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  PlusCircle,
+  ShoppingBag,
+  Store,
+  User,
+} from 'lucide-react';
 import { STRINGS } from './constants/strings.js';
 import { Skeleton } from './components/ui/Skeleton.jsx';
 import { useAuth } from './features/auth/useAuth.js';
 import { LandingPage } from './features/landing/LandingPage.jsx';
 
+const CustomerHomePage = lazy(() =>
+  import('./features/customer/CustomerHomePage.jsx').then((m) => ({
+    default: m.CustomerHomePage,
+  }))
+);
 const BrowsePage = lazy(() =>
   import('./features/customer/BrowsePage.jsx').then((m) => ({ default: m.BrowsePage }))
 );
@@ -38,165 +60,290 @@ const LegalPage = lazy(() =>
 );
 
 /**
- * Auth route wrapper that redirects to /location (or /business) after sign-in.
+ * Original bold storage-jar-and-leaf SVG mark + Larder wordmark (~44px tall).
+ * @param {object} props
+ * @param {boolean} props.light - True when rendered over the dark hero background.
  */
-function AuthRoute({ auth }) {
-  const navigate = useNavigate();
-  const handleSuccess = async () => {
-    const prof = await auth.refreshProfile();
-    navigate(prof?.role === 'business' ? '/business' : '/location');
-  };
-  return <AuthPage onSuccess={handleSuccess} />;
+function LarderLogo({ light = false }) {
+  const strokeColor = light ? '#FFFFFF' : '#14532D';
+  const textColor = light ? '#FFFFFF' : '#1C1917';
+  return (
+    <span className="inline-flex h-[44px] items-center gap-2.5">
+      <svg
+        width="38"
+        height="44"
+        viewBox="0 0 40 44"
+        fill="none"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <rect x="11" y="4" width="18" height="5" rx="2" fill="#F2A10B" />
+        <path
+          d="M8 12h24a4 4 0 0 1 4 4v20a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6V16a4 4 0 0 1 4-4Z"
+          stroke={strokeColor}
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+        <path d="M14 31c0-6.5 5.5-11 12.5-11 0 6.5-5.5 11-12.5 11Z" fill="#F2A10B" />
+      </svg>
+      <span className="font-display text-2xl font-bold tracking-tight" style={{ color: textColor }}>
+        {STRINGS.appName}
+      </span>
+    </span>
+  );
 }
 
 /**
- * Page container for subpages so only the landing page goes edge-to-edge full-bleed.
+ * Page container for non-hero routes.
  */
 function SubpageContainer({ children }) {
   return (
-    <div className="mx-auto w-full max-w-[1360px] px-6 py-8 pb-24 md:px-10 md:py-12 md:pb-16">
+    <div className="mx-auto w-full max-w-[1280px] px-6 py-8 pb-24 md:px-10 md:py-14 md:pb-20">
       {children}
     </div>
   );
 }
 
 /**
- * Minimal geometric bowl + leaf mark for the Larder brand.
+ * Auth route wrapper that redirects to /home or /dashboard after sign-in.
  */
-function BrandMark() {
+function AuthRoute({ auth }) {
+  const navigate = useNavigate();
+  const handleSuccess = async () => {
+    const prof = await auth.refreshProfile();
+    navigate(prof?.role === 'business' ? '/dashboard' : '/home', { replace: true });
+  };
+  return <AuthPage onSuccess={handleSuccess} />;
+}
+
+/**
+ * Protects private routes by authentication and optional role.
+ */
+function ProtectedRoute({ auth, requiredRole, children }) {
+  if (auth.loading) {
+    return (
+      <SubpageContainer>
+        <Skeleton height="280px" />
+      </SubpageContainer>
+    );
+  }
+  if (!auth.user) {
+    return <Navigate to="/auth" replace />;
+  }
+  const role = auth.profile?.role || 'customer';
+  if (requiredRole && role !== requiredRole) {
+    return <Navigate to={role === 'business' ? '/dashboard' : '/home'} replace />;
+  }
+  return children;
+}
+
+/**
+ * Root index route: skeleton while loading, role home when signed in, landing when signed out.
+ */
+function RootRoute({ auth }) {
+  if (auth.loading) {
+    return (
+      <div className="min-h-[100svh] bg-[#F3F6F1] p-6 pt-28 md:p-10 md:pt-32">
+        <div className="mx-auto max-w-[1280px] space-y-6">
+          <Skeleton height="420px" />
+          <div className="grid gap-6 md:grid-cols-3">
+            <Skeleton height="220px" />
+            <Skeleton height="220px" />
+            <Skeleton height="220px" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (auth.user) {
+    const role = auth.profile?.role || 'customer';
+    return <Navigate to={role === 'business' ? '/dashboard' : '/home'} replace />;
+  }
+  return <LandingPage />;
+}
+
+/**
+ * Avatar dropdown menu for signed-in users.
+ */
+function AvatarMenu({ auth, transparentHeader }) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const initials = (auth.profile?.display_name || auth.user?.email || 'U')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const handleSignOut = async () => {
+    setOpen(false);
+    await auth.signOut();
+    navigate('/', { replace: true });
+  };
+
   return (
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <path
-        d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M8.5 8.5c0-2 1.5-3.5 3.5-3.5 0 2-1.5 3.5-3.5 3.5Zm4 0c0-1.6 1.2-2.8 2.8-2.8 0 1.6-1.2 2.8-2.8 2.8Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <div ref={menuRef} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Account menu"
+        onClick={() => setOpen((v) => !v)}
+        className={`inline-flex min-h-[48px] items-center gap-2 rounded-full border px-3 py-1.5 text-[17px] font-semibold transition-colors ${
+          transparentHeader
+            ? 'border-[#FFFFFF]/55 bg-[#1C1917]/55 text-[#FFFFFF] backdrop-blur-md hover:bg-[#1C1917]/80'
+            : 'border-[#dce3d8] bg-[#F3F6F1] text-[#1C1917] hover:bg-[#e7ede4]'
+        }`}
+      >
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#14532D] text-sm font-bold text-[#FFFFFF]">
+          {initials}
+        </span>
+        <ChevronDown className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 mt-2 w-52 rounded-2xl border border-[#dce3d8] bg-[#FFFFFF] p-2 shadow-lg"
+        >
+          <Link
+            role="menuitem"
+            to="/account"
+            onClick={() => setOpen(false)}
+            className="flex min-h-[48px] items-center gap-2.5 rounded-xl px-4 text-base font-medium text-[#1C1917] no-underline hover:bg-[#F3F6F1]"
+          >
+            <User className="h-4 w-4 text-[#14532D]" aria-hidden="true" />
+            Account
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={handleSignOut}
+            className="flex min-h-[48px] w-full items-center gap-2.5 rounded-xl px-4 text-left text-base font-medium text-[#C2371B] hover:bg-[#fdece8]"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            Sign out
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
 /**
- * Inner router shell that switches header styling between full-bleed landing and subpages.
+ * Inner router shell handling transparent-over-hero vs solid scrolled header,
+ * role-specific navigation, and mobile bottom tabs.
  */
 function AppShell({ auth }) {
   const { pathname } = useLocation();
-  const isLanding = pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+
+  const isLanding = pathname === '/' && !auth.user && !auth.loading;
+  const transparentHeader = isLanding && !scrolled;
+  const role = auth.profile?.role || 'customer';
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const navLinkClass = `inline-flex min-h-[48px] items-center text-[17px] font-medium no-underline transition-colors ${
+    transparentHeader
+      ? 'text-[#FFFFFF] hover:text-[#F2A10B]'
+      : 'text-[#1C1917] hover:text-[#14532D]'
+  }`;
 
   return (
-    <div id="top" className="flex min-h-screen flex-col bg-[#ffffff] text-[#201f20]">
+    <div id="top" className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#1C1917]">
       <a className="skip-link" href="#main-content">
         {STRINGS.skipToMain}
       </a>
 
-      {/* Site header: full-width stretched minimal bar */}
+      {/* Header: 68px phone / 88px desktop, transparent over hero, solid white on scroll */}
       <header
-        className={
-          isLanding
-            ? 'fixed inset-x-0 top-0 z-40 bg-gradient-to-b from-[#141314]/80 via-[#141314]/35 to-transparent text-[#fcfcfd]'
-            : 'sticky top-0 z-40 border-b border-[#e6e2dc] bg-[#ffffff]/95 text-[#201f20] backdrop-blur-md'
-        }
+        className={`z-40 w-full transition-all duration-200 ${
+          isLanding ? 'fixed inset-x-0 top-0' : 'sticky top-0'
+        } ${
+          transparentHeader
+            ? 'bg-gradient-to-b from-[#1C1917]/75 to-transparent text-[#FFFFFF]'
+            : 'bg-[#FFFFFF] text-[#1C1917] shadow-[0_4px_20px_rgba(28,25,23,0.08)]'
+        }`}
       >
-        <div className="flex w-full items-center justify-between gap-6 px-6 py-4 md:px-12">
+        <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-4 px-5 md:h-[88px] md:px-10">
           <Link
-            to="/"
-            className={`inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight no-underline ${
-              isLanding ? 'text-[#fcfcfd]' : 'text-[#201f20]'
-            }`}
+            to={auth.user ? (role === 'business' ? '/dashboard' : '/home') : '/'}
+            className="no-underline"
           >
-            <BrandMark />
-            <span>{STRINGS.appName}</span>
-            <span
-              className={`hidden text-xs font-normal tracking-widest uppercase sm:inline ${
-                isLanding ? 'text-[#fcfcfd]/70' : 'text-[#606060]'
-              }`}
-            >
-              · {STRINGS.cityLabel}
-            </span>
+            <LarderLogo light={transparentHeader} />
           </Link>
 
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-9 text-sm font-medium tracking-wide md:flex"
-          >
-            <Link
-              className={`transition-colors ${
-                isLanding
-                  ? 'text-[#fcfcfd]/85 hover:text-[#ffffff]'
-                  : 'text-[#494949] hover:text-[#2e5bff]'
-              }`}
-              to="/location"
-            >
-              Location
-            </Link>
-            <Link
-              className={`transition-colors ${
-                isLanding
-                  ? 'text-[#fcfcfd]/85 hover:text-[#ffffff]'
-                  : 'text-[#494949] hover:text-[#2e5bff]'
-              }`}
-              to="/browse"
-            >
-              Browse Deals
-            </Link>
-            <Link
-              className={`transition-colors ${
-                isLanding
-                  ? 'text-[#fcfcfd]/85 hover:text-[#ffffff]'
-                  : 'text-[#494949] hover:text-[#2e5bff]'
-              }`}
-              to="/reservations"
-            >
-              My Orders
-            </Link>
-            <Link
-              className={`transition-colors ${
-                isLanding
-                  ? 'text-[#fcfcfd]/85 hover:text-[#ffffff]'
-                  : 'text-[#494949] hover:text-[#2e5bff]'
-              }`}
-              to="/business"
-            >
-              Business
-            </Link>
+          {/* Desktop role-specific navigation */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
+            {!auth.user ? (
+              <Link className={navLinkClass} to="/browse">
+                Browse deals
+              </Link>
+            ) : role === 'business' ? (
+              <>
+                <Link className={navLinkClass} to="/dashboard">
+                  Dashboard
+                </Link>
+                <Link className={navLinkClass} to="/dashboard?tab=create">
+                  List surplus
+                </Link>
+                <Link className={navLinkClass} to="/dashboard?tab=inbox">
+                  Orders
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link className={navLinkClass} to="/home">
+                  Home
+                </Link>
+                <Link className={navLinkClass} to="/browse">
+                  Browse
+                </Link>
+                <Link className={navLinkClass} to="/reservations">
+                  My orders
+                </Link>
+              </>
+            )}
           </nav>
 
+          {/* Right actions */}
           <div className="flex items-center gap-3">
             {auth.user ? (
-              <Link
-                className={`inline-flex min-h-10 items-center rounded-full px-5 text-xs font-semibold tracking-wider uppercase transition-colors ${
-                  isLanding
-                    ? 'border border-[#fcfcfd]/45 bg-[#141314]/55 text-[#fcfcfd] backdrop-blur-xs hover:bg-[#fcfcfd] hover:text-[#141314]'
-                    : 'border border-[#e6e2dc] bg-[#faf8f5] text-[#201f20] hover:bg-[#e6e2dc]'
-                }`}
-                to="/account"
-              >
-                Account
-              </Link>
+              <AvatarMenu auth={auth} transparentHeader={transparentHeader} />
             ) : (
-              <Link
-                className={`inline-flex min-h-10 items-center rounded-full px-5 text-xs font-semibold tracking-wider uppercase transition-colors ${
-                  isLanding
-                    ? 'bg-[#fcfcfd] text-[#141314] hover:bg-[#e6e2dc]'
-                    : 'bg-[#2e5bff] text-[#fcfcfd] hover:bg-[#1e46d8]'
-                }`}
-                to="/auth"
-              >
-                Sign in
-              </Link>
+              <>
+                <Link
+                  to="/auth"
+                  className={`inline-flex min-h-[48px] items-center rounded-full border px-5 text-[17px] font-semibold no-underline transition-colors ${
+                    transparentHeader
+                      ? 'border-[#FFFFFF]/70 bg-[#1C1917]/45 text-[#FFFFFF] backdrop-blur-md hover:bg-[#FFFFFF] hover:text-[#1C1917]'
+                      : 'border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F3F6F1]'
+                  }`}
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/auth?role=business"
+                  className="hidden min-h-[48px] items-center rounded-full bg-[#F2A10B] px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#d98e07] sm:inline-flex"
+                >
+                  List your kitchen
+                </Link>
+              </>
             )}
           </div>
         </div>
@@ -206,12 +353,33 @@ function AppShell({ auth }) {
         <Suspense
           fallback={
             <SubpageContainer>
-              <Skeleton height="240px" />
+              <Skeleton height="280px" />
             </SubpageContainer>
           }
         >
           <Routes>
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<RootRoute auth={auth} />} />
+            <Route
+              path="/home"
+              element={
+                <ProtectedRoute auth={auth} requiredRole="customer">
+                  <SubpageContainer>
+                    <CustomerHomePage auth={auth} />
+                  </SubpageContainer>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute auth={auth} requiredRole="business">
+                  <SubpageContainer>
+                    <BusinessDashboardPage auth={auth} />
+                  </SubpageContainer>
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/business" element={<Navigate to="/dashboard" replace />} />
             <Route
               path="/location"
               element={
@@ -239,9 +407,11 @@ function AppShell({ auth }) {
             <Route
               path="/reservations"
               element={
-                <SubpageContainer>
-                  <MyReservationsPage auth={auth} />
-                </SubpageContainer>
+                <ProtectedRoute auth={auth} requiredRole="customer">
+                  <SubpageContainer>
+                    <MyReservationsPage auth={auth} />
+                  </SubpageContainer>
+                </ProtectedRoute>
               }
             />
             <Route
@@ -255,17 +425,11 @@ function AppShell({ auth }) {
             <Route
               path="/account"
               element={
-                <SubpageContainer>
-                  <AccountPage auth={auth} />
-                </SubpageContainer>
-              }
-            />
-            <Route
-              path="/business"
-              element={
-                <SubpageContainer>
-                  <BusinessDashboardPage auth={auth} />
-                </SubpageContainer>
+                <ProtectedRoute auth={auth}>
+                  <SubpageContainer>
+                    <AccountPage auth={auth} />
+                  </SubpageContainer>
+                </ProtectedRoute>
               }
             />
             <Route
@@ -304,155 +468,213 @@ function AppShell({ auth }) {
         </Suspense>
       </main>
 
-      {/* Section 8: Footer (full-width minimal dark editorial footer) */}
-      <footer className="bg-[#141314] px-6 pt-16 pb-24 text-[#b8b4ad] md:px-12 md:pb-14">
-        <div className="mx-auto max-w-[1360px] space-y-14">
+      {/* Footer */}
+      <footer className="bg-[#1C1917] px-6 pt-14 pb-24 text-[#d6d3d1] md:px-10 md:pb-14">
+        <div className="mx-auto max-w-[1280px] space-y-12">
           <div className="grid gap-10 sm:grid-cols-3">
             <div>
-              <h2 className="mb-4 text-xs font-semibold tracking-widest text-[#fcfcfd] uppercase">
-                Explore
-              </h2>
-              <ul className="m-0 list-none space-y-2.5 p-0 text-sm">
+              <h2 className="mb-4 text-base font-bold text-[#FFFFFF]">Explore</h2>
+              <ul className="m-0 list-none space-y-2.5 p-0 text-base">
                 <li>
-                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/location">
-                    Check Location
+                  <Link className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]" to="/browse">
+                    Browse surplus deals
                   </Link>
                 </li>
                 <li>
-                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/browse">
-                    Nearby Surplus Deals
+                  <Link className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]" to="/location">
+                    Choose area
                   </Link>
                 </li>
                 <li>
-                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/reservations">
-                    My Reservations
+                  <Link
+                    className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]"
+                    to="/reservations"
+                  >
+                    My orders
                   </Link>
                 </li>
               </ul>
             </div>
             <div>
-              <h2 className="mb-4 text-xs font-semibold tracking-widest text-[#fcfcfd] uppercase">
-                For Kitchens
-              </h2>
-              <ul className="m-0 list-none space-y-2.5 p-0 text-sm">
+              <h2 className="mb-4 text-base font-bold text-[#FFFFFF]">For kitchens</h2>
+              <ul className="m-0 list-none space-y-2.5 p-0 text-base">
                 <li>
-                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/auth">
-                    Business Sign Up
+                  <Link
+                    className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]"
+                    to="/auth?role=business"
+                  >
+                    List your kitchen
                   </Link>
                 </li>
                 <li>
-                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/business">
-                    Business Dashboard
+                  <Link
+                    className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]"
+                    to="/dashboard"
+                  >
+                    Kitchen dashboard
                   </Link>
                 </li>
                 <li>
-                  <a className="transition-colors hover:text-[#fcfcfd]" href="/#contact">
-                    Partner Support
+                  <a className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]" href="/#contact">
+                    Partner support
                   </a>
                 </li>
               </ul>
             </div>
             <div>
-              <h2 className="mb-4 text-xs font-semibold tracking-widest text-[#fcfcfd] uppercase">
-                Legal &amp; Compliance
-              </h2>
-              <ul className="m-0 list-none space-y-2.5 p-0 text-sm">
+              <h2 className="mb-4 text-base font-bold text-[#FFFFFF]">Legal &amp; compliance</h2>
+              <ul className="m-0 list-none space-y-2.5 p-0 text-base">
                 <li>
-                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/legal/privacy">
-                    Privacy Notice
+                  <Link
+                    className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]"
+                    to="/legal/privacy"
+                  >
+                    Privacy notice
                   </Link>
                 </li>
                 <li>
-                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/legal/terms">
-                    Terms of Use
+                  <Link
+                    className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]"
+                    to="/legal/terms"
+                  >
+                    Terms of use
                   </Link>
                 </li>
                 <li>
-                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/legal/refunds">
-                    Refund &amp; Cancellation
+                  <Link
+                    className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]"
+                    to="/legal/refunds"
+                  >
+                    Refund &amp; cancellation
                   </Link>
                 </li>
                 <li>
-                  <Link className="transition-colors hover:text-[#fcfcfd]" to="/legal/grievance">
-                    Grievance Contact
+                  <Link
+                    className="text-[#d6d3d1] no-underline hover:text-[#F2A10B]"
+                    to="/legal/grievance"
+                  >
+                    Grievance contact
                   </Link>
                 </li>
               </ul>
             </div>
           </div>
 
-          <div className="border-t border-[#2a2826] pt-10">
-            <div className="flex items-center gap-3 text-2xl font-medium tracking-tight text-[#fcfcfd]">
-              <BrandMark />
-              <span>{STRINGS.appName}</span>
-            </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[#9c9890]">
-              <span>
-                © {new Date().getFullYear()} {STRINGS.footerNote}
-              </span>
-              <div className="flex gap-6">
-                <a className="transition-colors hover:text-[#fcfcfd]" href="#top">
-                  Instagram
-                </a>
-                <a className="transition-colors hover:text-[#fcfcfd]" href="#top">
-                  LinkedIn
-                </a>
-                <a className="transition-colors hover:text-[#fcfcfd]" href="#top">
-                  X
-                </a>
-              </div>
-              <span>Draft compliance pages marked for legal review.</span>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#44403c] pt-8 text-sm text-[#d6d3d1]">
+            <LarderLogo light />
+            <span>
+              © {new Date().getFullYear()} {STRINGS.footerNote}
+            </span>
           </div>
         </div>
       </footer>
 
+      {/* Mobile role-specific bottom tab bar */}
       <nav
-        className="fixed right-0 bottom-0 left-0 z-30 flex min-h-14 items-center justify-around border-t border-[#e0e0df] bg-[#ffffff]/95 px-2 backdrop-blur-md md:hidden"
+        className="fixed right-0 bottom-0 left-0 z-30 flex min-h-[60px] items-center justify-around border-t border-[#dce3d8] bg-[#FFFFFF]/95 px-2 backdrop-blur-md md:hidden"
         aria-label="Mobile quick navigation"
       >
-        <Link
-          className="flex min-h-11 flex-col items-center justify-center px-2 text-xs font-medium text-[#201f20]"
-          to="/"
-        >
-          <Home className="h-5 w-5" aria-hidden="true" />
-          Home
-        </Link>
-        <Link
-          className="flex min-h-11 flex-col items-center justify-center px-2 text-xs font-medium text-[#201f20]"
-          to="/location"
-        >
-          <MapPin className="h-5 w-5" aria-hidden="true" />
-          Location
-        </Link>
-        <Link
-          className="flex min-h-11 flex-col items-center justify-center px-2 text-xs font-medium text-[#201f20]"
-          to="/browse"
-        >
-          <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-          Browse
-        </Link>
-        <Link
-          className="flex min-h-11 flex-col items-center justify-center px-2 text-xs font-medium text-[#201f20]"
-          to="/reservations"
-        >
-          <Store className="h-5 w-5" aria-hidden="true" />
-          Orders
-        </Link>
-        <Link
-          className="flex min-h-11 flex-col items-center justify-center px-2 text-xs font-medium text-[#201f20]"
-          to={auth.user ? '/account' : '/auth'}
-        >
-          <User className="h-5 w-5" aria-hidden="true" />
-          {auth.user ? 'Account' : 'Sign in'}
-        </Link>
+        {auth.user && role === 'business' ? (
+          <>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/dashboard"
+            >
+              <LayoutDashboard className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Dashboard
+            </Link>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/dashboard?tab=create"
+            >
+              <PlusCircle className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              List
+            </Link>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/dashboard?tab=inbox"
+            >
+              <Store className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Orders
+            </Link>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/account"
+            >
+              <User className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Account
+            </Link>
+          </>
+        ) : auth.user ? (
+          <>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/home"
+            >
+              <Home className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Home
+            </Link>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/browse"
+            >
+              <ShoppingBag className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Browse
+            </Link>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/reservations"
+            >
+              <Store className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Orders
+            </Link>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/account"
+            >
+              <User className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Account
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/"
+            >
+              <Home className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Home
+            </Link>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/browse"
+            >
+              <ShoppingBag className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Browse
+            </Link>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/auth?role=business"
+            >
+              <Store className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Kitchens
+            </Link>
+            <Link
+              className="flex min-h-[48px] flex-col items-center justify-center px-3 text-sm font-medium text-[#1C1917] no-underline"
+              to="/auth"
+            >
+              <User className="h-5 w-5 text-[#14532D]" aria-hidden="true" />
+              Sign in
+            </Link>
+          </>
+        )}
       </nav>
     </div>
   );
 }
 
 /**
- * Root application component: routes + floating/sticky header + full-width footer.
+ * Root application component.
  */
 export function App() {
   const auth = useAuth();

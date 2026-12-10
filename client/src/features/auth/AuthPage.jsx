@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { LogIn, Mail, Sparkles } from 'lucide-react';
 import { supabase } from '../../services/supabaseClient.js';
 import { apiRequest } from '../../services/apiClient.js';
@@ -14,11 +14,18 @@ import { Toast } from '../../components/ui/Toast.jsx';
  * @param {() => void} [props.onSuccess] - Callback after completing auth/onboarding.
  */
 export function AuthPage({ onSuccess }) {
-  const [mode, setMode] = useState('signin');
+  const [searchParams] = useSearchParams();
+  const initialRole = searchParams.get('role') === 'business' ? 'business' : 'customer';
+  const initialMode =
+    searchParams.get('mode') === 'signup' || searchParams.get('role') === 'business'
+      ? 'signup'
+      : 'signin';
+
+  const [mode, setMode] = useState(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [role, setRole] = useState('customer');
+  const [role, setRole] = useState(initialRole);
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');

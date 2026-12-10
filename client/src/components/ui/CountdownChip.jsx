@@ -31,6 +31,7 @@ export function CountdownChip({ pickupEnd, nowMs, itemLabel = 'Pickup' }) {
   const remainingMs = endMs - nowMs;
   const remainingMin = Math.ceil(remainingMs / 60_000);
   const thresholdHit = THRESHOLDS_MIN.find((t) => remainingMin === t);
+  const urgent = remainingMs > 0 && remainingMs <= 30 * 60_000;
 
   const announcement =
     remainingMs <= 0
@@ -42,13 +43,16 @@ export function CountdownChip({ pickupEnd, nowMs, itemLabel = 'Pickup' }) {
   return (
     <>
       <span
-        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950"
-        aria-hidden="true"
+        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold ${
+          urgent
+            ? 'border-[#f2b8ad] bg-[#fdece8] text-[#C2371B]'
+            : 'border-[#dce3d8] bg-[#F3F6F1] text-[#14532D]'
+        }`}
       >
-        <Clock className="h-3.5 w-3.5" />
-        {formatRemaining(remainingMs)}
+        <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>{formatRemaining(remainingMs)}</span>
       </span>
-      <span className="sr-only" aria-live="polite">
+      <span className="sr-only" aria-live="polite" role="status">
         {announcement}
       </span>
     </>

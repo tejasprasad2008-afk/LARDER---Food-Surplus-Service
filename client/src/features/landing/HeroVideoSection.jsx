@@ -3,17 +3,27 @@ import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 
 /**
- * Full-bleed scroll-scrubbed 3D exploded-view video hero in the Gelato Lab studio aesthetic.
- * Scrubs video.currentTime smoothly with scroll progress and respects prefers-reduced-motion.
+ * Full-bleed scroll-scrubbed 3D food hero.
+ * Uses a still poster image when prefers-reduced-motion is enabled,
+ * and places a gradient scrim only behind the bottom text and glass CTAs.
  */
 export function HeroVideoSection() {
   const trackRef = useRef(null);
   const videoRef = useRef(null);
   const [progress, setProgress] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
+  );
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (prefersReduced) return undefined;
+    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!mq) return undefined;
+
+    const onChange = () => setReducedMotion(mq.matches);
+    mq.addEventListener?.('change', onChange);
+    if (mq.matches) {
+      return () => mq.removeEventListener?.('change', onChange);
+    }
 
     let rafId = null;
     const updateFromScroll = () => {
@@ -44,92 +54,85 @@ export function HeroVideoSection() {
     window.addEventListener('scroll', onScroll, { passive: true });
     updateFromScroll();
     return () => {
+      mq.removeEventListener?.('change', onChange);
       window.removeEventListener('scroll', onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
 
-  const showExplodedCallouts = progress > 0.22 && progress < 0.82;
-
   return (
     <section
       ref={trackRef}
       aria-labelledby="hero-heading"
-      className="relative min-h-[200vh] w-full bg-[#141314] md:min-h-[250vh]"
+      className={`relative w-full bg-[#1C1917] ${
+        reducedMotion ? 'min-h-[100svh]' : 'min-h-[185vh] md:min-h-[225vh]'
+      }`}
     >
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#141314]">
-        <video
-          ref={videoRef}
-          className="h-full w-full object-cover"
-          src="/video/surplus-hero.mp4"
-          poster="/video/surplus-hero-poster.jpg"
-          muted
-          playsInline
-          preload="auto"
-          aria-label="3D exploded-view animation of surplus bakery breads, croissants, sandwiches, and millet bowls"
-        />
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#1C1917]">
+        {reducedMotion ? (
+          <img
+            src="/video/surplus-hero-poster.jpg"
+            alt="Fresh artisan sourdough, croissants, grilled paneer sandwich, and spiced millet bowl on limestone"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <video
+            ref={videoRef}
+            className="h-full w-full object-cover"
+            src="/video/surplus-hero.mp4"
+            poster="/video/surplus-hero-poster.jpg"
+            muted
+            playsInline
+            preload="metadata"
+            aria-label="Scroll animation of fresh surplus bakery loaves, croissants, sandwiches, and millet bowls"
+          />
+        )}
 
-        {/* Subtle editorial gradient scrim for WCAG AA contrast */}
+        {/* Gradient scrim only behind the bottom text for WCAG AA contrast */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141314]/85 via-[#141314]/20 to-[#141314]/35"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] bg-gradient-to-t from-[#1C1917]/95 via-[#1C1917]/65 to-transparent"
         />
 
-        {/* Editorial left callout (matches reference studio layout) */}
-        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1360px] flex-col justify-end px-6 pb-10 md:px-10 md:pb-14">
-          <div className="mb-6 max-w-md space-y-3">
-            <div className="flex items-center gap-3 text-xs font-semibold tracking-[0.2em] text-[#fcfcfd]/85 uppercase">
-              <span className="inline-block h-px w-8 bg-[#fcfcfd]/60" />
-              Hyderabad · Closing-Time Surplus
-            </div>
-            <p className="m-0 text-sm font-semibold tracking-wider text-[#fcfcfd]/95 uppercase">
-              Artisan Breads / Tiffin Bowls / Café Packs
-            </p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link
-                to="/location"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#fcfcfd]/80 bg-[#141314]/70 px-6 py-2 text-xs font-bold tracking-widest text-[#fcfcfd] uppercase backdrop-blur-xs transition-colors hover:bg-[#fcfcfd] hover:text-[#141314]"
-              >
-                Find Deals
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/auth"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#2e5bff] px-6 py-2 text-xs font-bold tracking-widest text-[#fcfcfd] uppercase transition-colors hover:bg-[#1e46d8]"
-              >
-                List Surplus
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="absolute inset-x-0 bottom-0 mx-auto max-w-[1280px] px-6 pb-24 md:px-10 md:pb-14">
+          <div className="max-w-4xl space-y-5">
             <h1
               id="hero-heading"
-              className="m-0 text-4xl leading-none font-bold tracking-[0.08em] text-[#fcfcfd] uppercase sm:text-6xl md:text-7xl"
+              className="m-0 text-[42px] leading-[1.04] font-bold tracking-tight text-[#FFFFFF] sm:text-6xl lg:text-[82px]"
             >
-              LARDER
+              Good food, half the price, before closing time.
             </h1>
 
-            <div className="flex items-center gap-3 rounded-full border border-[#fcfcfd]/25 bg-[#141314]/75 px-4 py-2 text-xs font-medium text-[#fcfcfd] backdrop-blur-xs">
-              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Scroll to explore · {Math.round(progress * 100)}%</span>
+            <p className="m-0 max-w-2xl text-base leading-relaxed text-[#FFFFFF]/95 md:text-xl">
+              Fresh surplus from bakeries, cafés and kitchens in Gachibowli, Madhapur, HITEC City
+              and Banjara Hills.
+            </p>
+
+            <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center">
+              <Link
+                to="/browse"
+                className="inline-flex min-h-[60px] w-full min-w-[200px] items-center justify-center gap-2.5 rounded-full border-[1.5px] border-[#FFFFFF] bg-[#14532D]/75 px-8 text-[20px] font-semibold text-[#FFFFFF] backdrop-blur-md transition-colors hover:bg-[#14532D] sm:w-auto"
+              >
+                Find deals
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/auth?role=business"
+                className="inline-flex min-h-[60px] w-full min-w-[200px] items-center justify-center gap-2.5 rounded-full border-[1.5px] border-[#FFFFFF] bg-[#1C1917]/65 px-8 text-[20px] font-semibold text-[#FFFFFF] backdrop-blur-md transition-colors hover:bg-[#FFFFFF] hover:text-[#1C1917] sm:w-auto"
+              >
+                List surplus
+              </Link>
             </div>
           </div>
-        </div>
 
-        {/* Exploded-view floating annotation (appears mid-scroll) */}
-        <div
-          className={`pointer-events-none absolute top-24 right-6 max-w-xs rounded-xl border border-[#fcfcfd]/25 bg-[#141314]/80 p-4 text-xs text-[#fcfcfd] backdrop-blur-md transition-opacity duration-300 md:right-10 ${
-            showExplodedCallouts ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <div className="font-bold tracking-wider text-[#8fa8ff] uppercase">
-            3D Surplus Breakdown
-          </div>
-          <p className="mt-1 mb-0 leading-relaxed text-[#fcfcfd]/90">
-            Freshly baked sourdough, flaky croissants, grilled paneer sandwiches, and millet bowls —
-            verified by 14-digit FSSAI kitchens before closing.
-          </p>
+          {!reducedMotion ? (
+            <div className="mt-6 hidden items-center justify-end md:flex">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#FFFFFF]/35 bg-[#1C1917]/75 px-4 py-2 text-sm font-medium text-[#FFFFFF] backdrop-blur-md">
+                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                Scroll to explore · {Math.round(progress * 100)}%
+              </span>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

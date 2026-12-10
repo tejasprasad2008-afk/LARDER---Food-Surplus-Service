@@ -1,70 +1,77 @@
 :root {
-  /* Colours (WCAG AA >= 4.5:1 text contrast on surface) */
-  --color-bg: #f8faf8;
-  --color-surface: #ffffff;
-  --color-surface-muted: #eef3ef;
-  --color-text: #142218;
-  --color-text-muted: #435749;
-  --color-primary: #146c38;
-  --color-primary-hover: #0e522a;
-  --color-primary-text: #ffffff;
-  --color-accent: #b45309;
-  --color-danger: #b91c1c;
-  --color-border: #cdd8cf;
-  --color-focus: #0b57d0;
+  /* Core Larder Palette */
+  --color-leaf: #14532d;
+  --color-leaf-hover: #0f3f22;
+  --color-mango: #f2a10b;
+  --color-mango-hover: #d98e07;
+  --color-chilli: #c2371b;
+  --color-ink: #1c1917;
+  --color-ink-muted: #57534e;
+  --color-white: #ffffff;
+  --color-soft-sage: #f3f6f1;
+  --color-border: #dce3d8;
+
+  /* Semantic Aliases */
+  --color-bg: var(--color-white);
+  --color-surface: var(--color-white);
+  --color-surface-muted: var(--color-soft-sage);
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-ink-muted);
+  --color-primary: var(--color-leaf);
+  --color-primary-hover: var(--color-leaf-hover);
+  --color-primary-text: var(--color-white);
+  --color-action: var(--color-mango);
+  --color-action-text: var(--color-ink);
+  --color-danger: var(--color-chilli);
+  --color-focus: var(--color-leaf);
 
   /* Typography */
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.375rem;
-  --text-2xl: 1.75rem;
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-body);
 
-  /* Spacing */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
+  --text-sm: 0.875rem; /* 14px minimum */
+  --text-base: 1rem; /* 16px phone */
+  --text-body-desktop: 1.125rem; /* 18px desktop */
+  --text-btn: 1.0625rem; /* 17px */
+  --text-nav: 1.0625rem; /* 17px */
+
+  /* 8px Spacing Scale */
+  --space-1: 0.5rem; /* 8px */
+  --space-2: 1rem; /* 16px */
+  --space-3: 1.5rem; /* 24px */
+  --space-4: 2rem; /* 32px */
+  --space-5: 2.5rem; /* 40px */
+  --space-6: 3rem; /* 48px */
+  --space-7: 3.5rem; /* 56px phone section padding */
+  --space-12: 6rem; /* 96px desktop section padding */
+
+  /* Layout */
+  --container-max: 1280px;
+  --header-height-phone: 68px;
+  --header-height-desktop: 88px;
 
   /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(20, 34, 24, 0.08);
-  --shadow-md: 0 4px 12px rgba(20, 34, 24, 0.12);
+  --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.06);
+  --shadow-md: 0 8px 24px rgba(28, 25, 23, 0.1);
+
+  /* Touch targets & controls */
+  --touch-min: 48px;
+  --btn-min: 52px;
 
   /* Z-index */
   --z-base: 1;
-  --z-sticky: 20;
+  --z-sticky: 30;
+  --z-header: 40;
   --z-modal: 50;
   --z-toast: 60;
-
-  /* Touch targets */
-  --touch-min: 44px;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #0f1712;
-    --color-surface: #17231b;
-    --color-surface-muted: #203026;
-    --color-text: #edf4ef;
-    --color-text-muted: #b3c4b8;
-    --color-primary: #34a853;
-    --color-primary-hover: #2a8f45;
-    --color-primary-text: #06180c;
-    --color-accent: #f59e0b;
-    --color-danger: #f87171;
-    --color-border: #2f4537;
-    --color-focus: #7ab3ff;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
