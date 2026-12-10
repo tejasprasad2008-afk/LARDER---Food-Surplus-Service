@@ -47,7 +47,7 @@
     "globals": "^16.0.0",
     "husky": "^9.1.7",
     "jest-axe": "^10.0.0",
-    "jsdom": "^26.0.0",
+    "jsdom": "^31.0.1",
     "lint-staged": "^17.7.0",
     "prettier": "^3.5.2",
     "supertest": "^7.0.0",
