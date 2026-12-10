@@ -63,3 +63,23 @@ h4,
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+@keyframes larder-cat-wriggle {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(-7deg) translateY(-2px);
+  }
+  50% {
+    transform: rotate(7deg) translateY(0);
+  }
+  75% {
+    transform: rotate(-5deg) translateY(-2px);
+  }
+}
+
+.cat-wriggle {
+  animation: larder-cat-wriggle 0.35s ease-in-out infinite;
+}

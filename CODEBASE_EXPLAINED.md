@@ -100,6 +100,7 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 ## Changelog
 
+- **8-Bit Chef Cat Mascot:** Sliced 8 transparent pixel-art poses (`client/public/mascot/cat-1.png`–`cat-8.png`) and added lazy-loaded `LarderCatMascot.jsx` (sit, walk, float/fly, steal bread, eat with crumbs, wriggle).
 - **Larder Frontend Redesign & Role Routing:** Implemented Larder design tokens (`#14532D`, `#F2A10B`, `#C2371B`, `#1C1917`, `#F3F6F1`, `Bricolage Grotesque`, `Figtree`), `LarderLogo` + `favicon.svg`, transparent-to-white scroll header (`88px`/`68px`), role redirects (`/` -> `/home` or `/dashboard`) with loading skeleton, `CustomerHomePage.jsx`, `BrowsePage.jsx` chip filters + mobile bottom sheet, isolated `devSeedListings.js`, server-side `requireRole('customer')` on reservations, and role/sign-out tests.
 - **Gallery Studio Photos:** Sliced the 3×2 studio food sheet into `client/public/images/gallery-1.jpg` through `gallery-6.jpg` and wired them into `LandingPage.jsx`.
 - **Brand & Editorial UI:** Named the service **Larder**, added geometric `BrandMark` logo, stretched header/footer full-width edge-to-edge, and redesigned scrolled sections with warm `#faf8f5` / `#ffffff` studio bands and `#e6e2dc` hairline dividers.
@@ -434,3 +435,8 @@ All tables live in `public` (with `profiles.id` referencing `auth.users(id)`):
 
 - **What it is:** Enforces `requireAuth` and `requireRole('customer')` on `POST /api/reservations`, `GET /api/reservations/mine`, and `POST /api/reservations/:id/cancel`.
 - **Why it exists:** Ensures role boundaries are enforced on the Express API as well as in React routes.
+
+#### `client/src/components/LarderCatMascot.jsx` & `client/public/mascot/cat-1.png`–`cat-8.png`
+
+- **What they are:** Lazy-loaded interactive 8-bit ginger chef cat mascot (`LARDER` apron, chef hat) with 8 transparent pixel-art frames: sit, blink, walk, carry croissant, fly/float, steal bread, eat with crumbs, and wriggle crumbs off.
+- **Why they exist:** Adds playful personality without blocking navigation or hurting initial bundle size, and respects `prefers-reduced-motion`.

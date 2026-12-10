@@ -58,6 +58,9 @@ const MyReservationsPage = lazy(() =>
 const LegalPage = lazy(() =>
   import('./features/legal/LegalPages.jsx').then((m) => ({ default: m.LegalPage }))
 );
+const LarderCatMascot = lazy(() =>
+  import('./components/LarderCatMascot.jsx').then((m) => ({ default: m.LarderCatMascot }))
+);
 
 /**
  * Original bold storage-jar-and-leaf SVG mark + Larder wordmark (~44px tall).
@@ -669,6 +672,10 @@ function AppShell({ auth }) {
           </>
         )}
       </nav>
+
+      <Suspense fallback={null}>
+        <LarderCatMascot />
+      </Suspense>
     </div>
   );
 }
