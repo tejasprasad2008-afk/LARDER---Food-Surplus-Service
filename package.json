@@ -48,7 +48,7 @@
     "husky": "^9.1.7",
     "jest-axe": "^10.0.0",
     "jsdom": "^26.0.0",
-    "lint-staged": "^15.4.3",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.5.2",
     "supertest": "^7.0.0",
     "vitest": "^3.0.7"
