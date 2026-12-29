@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Pencil } from 'lucide-react';
+import { LiquidBackdrop } from '../../components/ui/LiquidBackdrop.jsx';
 import { createFudgeStory } from './fudgeEngine.js';
 import './fudge.css';
 
@@ -71,7 +72,8 @@ function Letters({ words }) {
 function Toggle({ options, initial, className }) {
   const [selected, setSelected] = useState(initial);
   return (
-    <div className={`fs-toggle fs-fade ${className}`}>
+    <div className={`fs-toggle fs-fade lg-host ${className}`}>
+      <LiquidBackdrop />
       {options.map((option) => (
         <button
           key={option}
@@ -115,7 +117,8 @@ export function FudgeStory() {
             <span className="fs-rv">Midnight</span>
             <span className="fs-rv">Fudge</span>
           </h1>
-          <Link className="fs-pill fs-order fs-rv" to="/browse">
+          <Link className="fs-pill fs-order fs-rv lg-host" to="/browse">
+            <LiquidBackdrop />
             Order Now
           </Link>
         </div>
@@ -133,7 +136,8 @@ export function FudgeStory() {
               ]}
             />
             <span className="fs-label fs-fade">Real Vanilla</span>
-            <Link className="fs-pill fs-choose fs-fade" to="/browse">
+            <Link className="fs-pill fs-choose fs-fade lg-host" to="/browse">
+              <LiquidBackdrop />
               Choose Flavor
             </Link>
             <Toggle options={['Classic', 'Rich']} initial="Rich" className="fs-toggle-l" />
@@ -150,7 +154,8 @@ export function FudgeStory() {
               ]}
             />
             <span className="fs-label fs-fade">Extra Creamy</span>
-            <Link className="fs-pill fs-choose fs-fade" to="/browse">
+            <Link className="fs-pill fs-choose fs-fade lg-host" to="/browse">
+              <LiquidBackdrop />
               Choose Style
             </Link>
             <Toggle options={['Light', 'Indulgent']} initial="Light" className="fs-toggle-r" />
@@ -164,24 +169,26 @@ export function FudgeStory() {
         <div className="fs-layer" data-layer="4">
           <TagGroup section={4} />
           <Link
-            className="fs-tag fs-build"
+            className="fs-tag fs-build lg-host"
             to="/browse"
             data-id="build"
             data-t="108"
             style={tagStyle(166, 524, 27, 1)}
           >
+            <LiquidBackdrop />
             Build Yours
             <span className="fs-pencil">
               <Pencil aria-hidden="true" />
             </span>
           </Link>
           <Link
-            className="fs-tag fs-menu"
+            className="fs-tag fs-menu lg-host"
             to="/browse"
             data-id="menu"
             data-t="110"
             style={tagStyle(1312, 716, 73, 1)}
           >
+            <LiquidBackdrop />
             See Menu
             <ChevronRight aria-hidden="true" />
           </Link>

@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { LiquidBackdrop } from './components/ui/LiquidBackdrop.jsx';
 import {
   BrowserRouter,
   Link,
@@ -219,7 +220,7 @@ function AvatarMenu({ auth }) {
         aria-haspopup="menu"
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#dce3d8] bg-[#F3F6F1] px-3 py-1.5 text-[17px] font-semibold text-[#1C1917] transition-colors hover:bg-[#e7ede4]"
+        className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#FFFFFF]/40 px-3 py-1.5 text-[17px] font-semibold text-[#1C1917] transition-colors hover:bg-[#FFFFFF]/80"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#14532D] text-sm font-bold text-[#FFFFFF]">
           {initials}
@@ -280,18 +281,25 @@ function AppShell({ auth }) {
         {STRINGS.skipToMain}
       </a>
 
-      {/* Header: 68px phone / 88px desktop. The landing page's pinned sections rely on these heights. */}
-      <header className="sticky top-0 z-40 w-full bg-[#FFFFFF] text-[#1C1917] shadow-[0_4px_20px_rgba(28,25,23,0.08)]">
-        <div className="flex h-[68px] items-center justify-between gap-4 px-5 md:h-[88px] md:px-10">
+      {/* No bar: glass pills float over the page. The landing page's sections run underneath. */}
+      <header
+        className={`pointer-events-none top-0 z-40 w-full ${isLanding ? 'fixed inset-x-0' : 'sticky'}`}
+      >
+        <div className="flex h-[68px] items-center justify-between gap-2 px-3 md:h-[88px] md:px-6">
           <Link
             to={auth.user ? (role === 'business' ? '/dashboard' : '/home') : '/'}
-            className="no-underline"
+            className="lg-host lg-bar relative flex items-center min-h-[52px] px-4 no-underline md:min-h-[60px] md:px-5"
           >
+            <LiquidBackdrop />
             <LarderLogo />
           </Link>
 
           {/* Desktop role-specific navigation */}
-          <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
+          <nav
+            aria-label="Primary navigation"
+            className="lg-host lg-bar relative hidden items-center min-h-[60px] gap-8 px-7 md:flex"
+          >
+            <LiquidBackdrop />
             {!auth.user ? (
               <Link className={navLinkClass} to="/browse">
                 Browse deals
@@ -324,7 +332,8 @@ function AppShell({ auth }) {
           </nav>
 
           {/* Right actions */}
-          <div className="flex items-center gap-3">
+          <div className="lg-host lg-bar relative flex items-center min-h-[52px] gap-1 p-1 md:min-h-[60px] md:gap-2 md:p-1.5">
+            <LiquidBackdrop />
             {!auth.user || role === 'customer' ? (
               <Link
                 to="/cart"
@@ -345,14 +354,16 @@ function AppShell({ auth }) {
               <>
                 <Link
                   to="/auth"
-                  className="inline-flex min-h-[48px] items-center rounded-full border border-[#dce3d8] bg-[#FFFFFF] px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#F3F6F1]"
+                  className="lg-host relative inline-flex min-h-[48px] items-center rounded-full bg-[#FFFFFF]/40 px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#FFFFFF]/80"
                 >
+                  <LiquidBackdrop />
                   Sign in
                 </Link>
                 <Link
                   to="/auth?role=business"
-                  className="hidden min-h-[48px] items-center rounded-full bg-[#F2A10B] px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#d98e07] sm:inline-flex"
+                  className="lg-host relative hidden min-h-[48px] items-center rounded-full bg-[#F2A10B]/80 px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#F2A10B] sm:inline-flex"
                 >
+                  <LiquidBackdrop />
                   List your kitchen
                 </Link>
               </>

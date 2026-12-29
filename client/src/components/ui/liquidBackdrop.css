@@ -1,0 +1,28 @@
+/* The host keeps the glass behind its text and above its own tint. */
+.lg-host {
+  isolation: isolate;
+}
+
+.lg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+}
+
+/* The library draws these two for `overLight`, which is unused here. */
+.lg-layer > div.bg-black {
+  display: none;
+}
+
+/* Softer than the library's built-in drop shadow. */
+.lg-layer .glass {
+  box-shadow: 0 8px 28px rgba(28, 25, 23, 0.12) !important;
+}
+
+.lg-bar {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  pointer-events: auto;
+}

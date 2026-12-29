@@ -1,6 +1,6 @@
 /* Fudge hero. --u, --s, --kt, --y0, --t3, --t4 and --gs are set by fudgeEngine.js. */
 .fs-track {
-  --top: 68px;
+  --header: 68px;
   --bottom: 60px;
   position: relative;
   height: 400vh;
@@ -9,7 +9,7 @@
 
 @media (min-width: 768px) {
   .fs-track {
-    --top: 88px;
+    --header: 88px;
     --bottom: 0px;
   }
 }
@@ -20,8 +20,8 @@
   --tan: #ab7f56;
   --gold: #b78d63;
   position: sticky;
-  top: var(--top);
-  height: calc(100svh - var(--top) - var(--bottom));
+  top: 0;
+  height: calc(100svh - var(--bottom));
   overflow: hidden;
   font-family: Inter, system-ui, sans-serif;
   font-weight: 450;
@@ -135,7 +135,7 @@
 .fs-pill {
   justify-content: center;
   border-radius: 999px;
-  background: var(--tan);
+  background: rgba(171, 127, 86, 0.82);
   color: var(--milk);
   text-decoration: none;
 }
@@ -297,7 +297,7 @@
   align-items: center;
   left: calc(50% + (var(--x) - 720) * var(--kt));
   top: clamp(
-    6px + 36 * var(--kt),
+    var(--header) + 36 * var(--kt),
     50% + (var(--y) - 450) * var(--kt),
     100% - 70px - 36 * var(--kt)
   );
@@ -344,7 +344,7 @@
 .fs-layer[data-layer='4'] .fs-menu {
   height: max(32px, calc(70 * var(--kt)));
   gap: calc(20 * var(--kt));
-  background: #f4e7d6;
+  background: rgba(244, 231, 214, 0.82);
   color: var(--ink);
 }
 

@@ -1,8 +1,8 @@
 /* Sizes are design px on a 1440x810 stage (--u). */
 .dm-track {
-  --top: 68px;
+  --header: 68px;
   --bottom: 60px;
-  --stage-h: calc(100svh - var(--top) - var(--bottom));
+  --stage-h: calc(100svh - var(--bottom));
   position: relative;
   height: calc(3 * var(--stage-h));
   background: #0c0b0b;
@@ -10,14 +10,14 @@
 
 @media (min-width: 768px) {
   .dm-track {
-    --top: 88px;
+    --header: 88px;
     --bottom: 0px;
   }
 }
 
 .dm-stage {
   position: sticky;
-  top: var(--top);
+  top: 0;
   height: var(--stage-h);
   overflow: hidden;
   container-type: size;
@@ -35,7 +35,7 @@
   position: absolute;
   z-index: 5;
   inset: 0 0 auto;
-  padding-top: calc(36 * var(--u));
+  padding-top: calc(var(--header) + 8px);
   text-align: center;
 }
 
@@ -137,12 +137,12 @@
   position: absolute;
   z-index: 3;
   left: calc(93 * var(--u));
-  top: calc(232 * var(--u));
+  top: calc(var(--header) + 190 * var(--u));
   width: calc(560 * var(--u));
 }
 
 .dm-chicken .dm-copy {
-  top: calc(200 * var(--u));
+  top: calc(var(--header) + 158 * var(--u));
 }
 
 .dm-copy > * {
@@ -178,6 +178,7 @@
 }
 
 .dm-opts {
+  position: relative;
   display: flex;
   width: max-content;
   margin-top: calc(42 * var(--u));
@@ -213,13 +214,14 @@
 }
 
 .dm-add {
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: max(44px, calc(64 * var(--u)));
   margin-top: calc(42 * var(--u));
   padding: 0 calc(42 * var(--u));
   border-radius: calc(12 * var(--u));
-  background: #efe3cf;
+  background: rgba(239, 227, 207, 0.86);
   color: #16120f;
   font:
     500 max(16px, calc(23 * var(--u))) Gelasio,
@@ -259,16 +261,17 @@
   }
 
   .dm-nav {
-    padding-top: calc(12 * var(--u));
+    padding-top: var(--header);
   }
 
+  /* The header pill already says Larder, and height is short here. */
   .dm-mark {
-    font-size: calc(17 * var(--u));
+    display: none;
   }
 
   .dm-tabs {
     gap: calc(16 * var(--u));
-    margin-top: calc(12 * var(--u));
+    margin-top: 0;
   }
 
   .dm-tabs button {
@@ -306,7 +309,7 @@
   .dm-copy,
   .dm-chicken .dm-copy {
     left: calc(22 * var(--u));
-    top: calc(102 * var(--u));
+    top: calc(var(--header) + 44px);
     width: calc(346 * var(--u));
   }
 

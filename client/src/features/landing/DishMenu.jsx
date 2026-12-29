@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { LiquidBackdrop } from '../../components/ui/LiquidBackdrop.jsx';
 import './dishMenu.css';
 
 const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
@@ -119,7 +120,8 @@ function Dish({ dish, active }) {
         <p>{dish.desc}</p>
         {dish.size ? <p>{dish.size}</p> : null}
         {dish.sauces ? (
-          <div className="dm-opts">
+          <div className="dm-opts lg-host">
+            <LiquidBackdrop radius={10} />
             {dish.sauces.map((option) => (
               <button
                 key={option}
@@ -132,7 +134,8 @@ function Dish({ dish, active }) {
             ))}
           </div>
         ) : null}
-        <Link className="dm-add" to="/browse?category=meal">
+        <Link className="dm-add lg-host" to="/browse?category=meal">
+          <LiquidBackdrop radius={12} />
           Find meals near you
         </Link>
       </div>
