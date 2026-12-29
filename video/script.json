@@ -1,0 +1,36 @@
+[
+  { "id": "hook", "min": 2.2, "text": "STOP. Put the delivery app down.", "hot": "STOP." },
+  {
+    "id": "wallet",
+    "min": 3.0,
+    "text": "Your wallet just texted me. It's not okay.",
+    "hot": "wallet"
+  },
+  {
+    "id": "shutter",
+    "min": 4.0,
+    "text": "Meanwhile, at closing time, perfectly good food is about to get ghosted.",
+    "hot": "ghosted."
+  },
+  { "id": "scratch", "min": 1.8, "text": "Bestie. No.", "hot": "No." },
+  {
+    "id": "app",
+    "min": 4.4,
+    "text": "This is Larder. It's like a dating app, but the bread actually shows up.",
+    "hot": "Larder."
+  },
+  {
+    "id": "price",
+    "min": 3.4,
+    "text": "Same food. Way less money. The math is mathing.",
+    "hot": "less"
+  },
+  { "id": "steps", "min": 4.0, "text": "Reserve it. Get your code. Go grab it.", "hot": "code." },
+  { "id": "pay", "min": 2.6, "text": "Pay at the counter. No card drama.", "hot": "counter." },
+  {
+    "id": "end",
+    "min": 5.0,
+    "text": "Larder. Hyderabad's leftovers, but make it main character.",
+    "hot": "main"
+  }
+]

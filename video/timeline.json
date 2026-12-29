@@ -1,0 +1,96 @@
+{
+  "fps": 30,
+  "duration": 31.49,
+  "beats": [
+    {
+      "id": "hook",
+      "min": 2.2,
+      "text": "STOP. Put the delivery app down.",
+      "hot": "STOP.",
+      "start": 0.0,
+      "len": 2.57,
+      "voice": 2.12,
+      "clip": "vo/hook.tts.wav"
+    },
+    {
+      "id": "wallet",
+      "min": 3.0,
+      "text": "Your wallet just texted me. It's not okay.",
+      "hot": "wallet",
+      "start": 2.57,
+      "len": 3.12,
+      "voice": 2.67,
+      "clip": "vo/wallet.tts.wav"
+    },
+    {
+      "id": "shutter",
+      "min": 4.0,
+      "text": "Meanwhile, at closing time, perfectly good food is about to get ghosted.",
+      "hot": "ghosted.",
+      "start": 5.69,
+      "len": 4.6,
+      "voice": 4.15,
+      "clip": "vo/shutter.tts.wav"
+    },
+    {
+      "id": "scratch",
+      "min": 1.8,
+      "text": "Bestie. No.",
+      "hot": "No.",
+      "start": 10.29,
+      "len": 1.8,
+      "voice": 1.13,
+      "clip": "vo/scratch.tts.wav"
+    },
+    {
+      "id": "app",
+      "min": 4.4,
+      "text": "This is Larder. It's like a dating app, but the bread actually shows up.",
+      "hot": "Larder.",
+      "start": 12.09,
+      "len": 4.4,
+      "voice": 3.76,
+      "clip": "vo/app.tts.wav"
+    },
+    {
+      "id": "price",
+      "min": 3.4,
+      "text": "Same food. Way less money. The math is mathing.",
+      "hot": "less",
+      "start": 16.49,
+      "len": 3.4,
+      "voice": 2.92,
+      "clip": "vo/price.tts.wav"
+    },
+    {
+      "id": "steps",
+      "min": 4.0,
+      "text": "Reserve it. Get your code. Go grab it.",
+      "hot": "code.",
+      "start": 19.89,
+      "len": 4.0,
+      "voice": 2.46,
+      "clip": "vo/steps.tts.wav"
+    },
+    {
+      "id": "pay",
+      "min": 2.6,
+      "text": "Pay at the counter. No card drama.",
+      "hot": "counter.",
+      "start": 23.89,
+      "len": 2.6,
+      "voice": 2.13,
+      "clip": "vo/pay.tts.wav"
+    },
+    {
+      "id": "end",
+      "min": 5.0,
+      "text": "Larder. Hyderabad's leftovers, but make it main character.",
+      "hot": "main",
+      "start": 26.49,
+      "len": 5.0,
+      "voice": 3.57,
+      "clip": "vo/end.tts.wav"
+    }
+  ]
+}

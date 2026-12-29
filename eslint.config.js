@@ -63,6 +63,11 @@ export default [
     },
   },
   {
+    // Promo video tooling: Node scripts that also run code inside a browser page.
+    files: ['video/**/*.{js,mjs}'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     files: ['**/*.test.{js,jsx}', '**/tests/**/*.{js,jsx}'],
     languageOptions: {
       globals: {
