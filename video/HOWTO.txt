@@ -6,5 +6,7 @@ Rebuild (run from the repo root):
   python3 video/sound.py
   ffmpeg -y -i video/out/silent.mp4 -i video/out/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -movflags +faststart -shortest video/out/larder-ad.mp4
 
+Voice: neural edge-tts (sends line text to Microsoft); "Bestie. No." is the local Mac voice.
+
 Own voice: record each line in script.json to video/vo/<id>.wav (hook, wallet, shutter,
 scratch, app, price, steps, pay, end), then rebuild. Beat lengths follow your recordings.

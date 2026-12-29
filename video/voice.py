@@ -1,13 +1,34 @@
-"""Speaks each line with a local macOS voice and derives beat times from the clips.
-A recording saved as vo/<id>.wav is used instead of the computer voice."""
+"""Voices each line and derives beat times from the clips.
+Lines use a neural edge-tts voice, which sends their text to Microsoft. Lines marked
+"robot" use the local macOS voice. A recording saved as vo/<id>.wav beats both."""
 import json, pathlib, subprocess
 
 root = pathlib.Path(__file__).parent
 vo = root / 'vo'
 beats, t = [], 0.0
+NEURAL = 'en-US-AvaMultilingualNeural'
+TRIM = 'silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse'
+
+
+def neural(line):
+    clip = vo / f"{line['id']}.neural.wav"
+    mp3 = vo / f"{line['id']}.mp3"
+    for _ in range(3):  # the service sometimes drops and leaves an empty file
+        run = subprocess.run(['edge-tts', '--voice', NEURAL, '--rate=+10%', '--text', line['text'], '--write-media', str(mp3)])
+        if run.returncode == 0 and mp3.stat().st_size:
+            break
+    else:
+        raise SystemExit(f"edge-tts failed for {line['id']}")
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(mp3), '-af', TRIM, '-ar', '48000', '-ac', '1', str(clip)], check=True)
+    mp3.unlink()
+    return clip
+
+
 for line in json.loads((root / 'script.json').read_text()):
     clip = vo / f"{line['id']}.wav"
-    if not clip.exists():
+    if not clip.exists() and not line.get('robot'):
+        clip = neural(line)
+    elif not clip.exists():
         aiff = vo / f"{line['id']}.aiff"
         subprocess.run(['say', '-v', 'Samantha', '-r', '205', '-o', str(aiff), line['text']], check=True)
         clip = vo / f"{line['id']}.tts.wav"

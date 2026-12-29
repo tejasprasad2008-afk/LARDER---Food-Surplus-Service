@@ -12,7 +12,7 @@
     "text": "Meanwhile, at closing time, perfectly good food is about to get ghosted.",
     "hot": "ghosted."
   },
-  { "id": "scratch", "min": 1.8, "text": "Bestie. No.", "hot": "No." },
+  { "id": "scratch", "min": 1.8, "text": "Bestie. No.", "robot": true, "hot": "No." },
   {
     "id": "app",
     "min": 4.4,
