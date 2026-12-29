@@ -139,13 +139,13 @@ export function LandingPage() {
             </div>
             <div className="flex flex-wrap items-center gap-4">
               {mealsRescued > 0 ? (
-                <span className="rounded-full bg-[#F3F6F1] px-4 py-2 text-base font-semibold text-[#14532D]">
+                <span className="rounded-xl bg-[#F3F6F1] px-4 py-2 text-base font-semibold text-[#14532D]">
                   {mealsRescued} meals rescued
                 </span>
               ) : null}
               <Link
                 to="/browse"
-                className="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-[#F2A10B] px-6 text-[17px] font-semibold text-[#1C1917] transition-colors hover:bg-[#d98e07]"
+                className="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-[#F2A10B] px-6 text-[17px] font-semibold text-[#1C1917] transition-colors hover:bg-[#d98e07]"
               >
                 Browse all deals
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
@@ -166,7 +166,7 @@ export function LandingPage() {
               </p>
               <Link
                 to="/browse"
-                className="mt-4 inline-flex min-h-[52px] items-center rounded-full bg-[#14532D] px-6 text-[17px] font-semibold text-[#FFFFFF]"
+                className="mt-4 inline-flex min-h-[52px] items-center rounded-xl bg-[#14532D] px-6 text-[17px] font-semibold text-[#FFFFFF]"
               >
                 Check nearby areas
               </Link>
@@ -265,7 +265,7 @@ export function LandingPage() {
           <div className="flex md:col-span-4 md:justify-end">
             <Link
               to="/auth?role=business"
-              className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-[#F2A10B] px-8 text-[18px] font-semibold text-[#1C1917] transition-colors hover:bg-[#d98e07] md:w-auto"
+              className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-xl bg-[#F2A10B] px-8 text-[18px] font-semibold text-[#1C1917] transition-colors hover:bg-[#d98e07] md:w-auto"
             >
               List your kitchen
               <ArrowRight className="h-5 w-5" aria-hidden="true" />

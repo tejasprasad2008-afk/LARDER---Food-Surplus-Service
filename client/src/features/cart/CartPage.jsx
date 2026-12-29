@@ -7,7 +7,7 @@ import { removeFromCart, setCartQuantity } from './cartStore.js';
 import { useCartLines } from './useCartLines.js';
 
 const stepClass =
-  'inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] disabled:opacity-40';
+  'inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] disabled:opacity-40';
 
 /** The bag: review lines, change quantity, remove, continue to checkout. */
 export function CartPage() {

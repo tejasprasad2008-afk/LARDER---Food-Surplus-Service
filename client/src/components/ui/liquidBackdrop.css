@@ -22,7 +22,14 @@
 }
 
 .lg-bar {
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
   pointer-events: auto;
+}
+
+.lg-bar[data-tone='dark'] :is(a, button, span):not([role='menu'] *, .rounded-full) {
+  color: #fff !important;
+}
+
+.lg-bar[data-tone='dark'] svg path[stroke='#14532D'] {
+  stroke: #fff;
 }

@@ -15,7 +15,7 @@ export function Badge({ tone = 'neutral', children, className = '' }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold ${
+      className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-semibold ${
         toneClasses[tone] || toneClasses.neutral
       } ${className}`.trim()}
     >

@@ -105,7 +105,9 @@ export function FudgeStory() {
             LARDER.
           </span>
         </div>
-        <div className="fs-bg fs-b2" data-layer="2" />
+        <div className="fs-bg fs-b2" data-layer="2">
+          <span className="fs-half" />
+        </div>
         <div className="fs-bg fs-b3" data-layer="3" />
         <div className="fs-bg fs-b4" data-layer="4" />
 

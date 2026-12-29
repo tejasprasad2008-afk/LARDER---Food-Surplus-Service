@@ -17,7 +17,7 @@ export function DemoBar({ auth }) {
     window.location.assign('/');
   };
 
-  const buttonClass = 'min-h-[36px] rounded-full border border-[#1C1917]/40 px-3 font-semibold';
+  const buttonClass = 'min-h-[36px] rounded-xl border border-[#1C1917]/40 px-3 font-semibold';
 
   return (
     <div

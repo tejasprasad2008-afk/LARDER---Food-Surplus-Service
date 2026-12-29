@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 
+/* Soft squares: keep every corner tighter than Tailwind's defaults. */
+@theme {
+  --radius-2xl: 12px;
+  --radius-3xl: 14px;
+}
+
 *,
 *::before,
 *::after {
@@ -42,7 +48,7 @@ h4,
   background: var(--color-leaf);
   color: var(--color-white);
   padding: 0.75rem 1.25rem;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   z-index: 60;
   text-decoration: none;
   font-weight: 600;

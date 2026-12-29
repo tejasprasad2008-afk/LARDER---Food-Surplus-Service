@@ -207,7 +207,7 @@ export function BusinessDashboardPage({ auth }) {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => switchTab(item.id)}
-            className={`min-h-[48px] rounded-full border px-5 text-base font-semibold transition-colors ${
+            className={`min-h-[48px] rounded-xl border px-5 text-base font-semibold transition-colors ${
               tab === item.id
                 ? 'border-[#14532D] bg-[#14532D] text-[#FFFFFF]'
                 : 'border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F3F6F1]'

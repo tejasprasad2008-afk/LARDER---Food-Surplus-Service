@@ -22,7 +22,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border px-6 py-3 text-[17px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
+      className={`inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border px-6 py-3 text-[17px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
         variantClasses[variant] || variantClasses.primary
       } ${className}`.trim()}
       {...rest}

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { LiquidBackdrop } from './components/ui/LiquidBackdrop.jsx';
+import { useBackdropTone } from './components/ui/useBackdropTone.js';
 import {
   BrowserRouter,
   Link,
@@ -183,6 +184,18 @@ function RootRoute({ auth }) {
   return <LandingPage />;
 }
 
+/** A clear glass pill whose text turns white over dark parts of the page. */
+function GlassBar({ as: Tag = 'div', className, children, ...props }) {
+  const ref = useRef(null);
+  const tone = useBackdropTone(ref);
+  return (
+    <Tag ref={ref} data-tone={tone} className={`lg-host lg-bar relative ${className}`} {...props}>
+      <LiquidBackdrop radius={14} />
+      {children}
+    </Tag>
+  );
+}
+
 /**
  * Avatar dropdown menu for signed-in users.
  */
@@ -220,7 +233,7 @@ function AvatarMenu({ auth }) {
         aria-haspopup="menu"
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#FFFFFF]/40 px-3 py-1.5 text-[17px] font-semibold text-[#1C1917] transition-colors hover:bg-[#FFFFFF]/80"
+        className="inline-flex min-h-[48px] items-center gap-2 rounded-[10px] px-3 py-1.5 text-[17px] font-semibold text-[#1C1917] transition-colors hover:bg-[#FFFFFF]/25"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#14532D] text-sm font-bold text-[#FFFFFF]">
           {initials}
@@ -286,20 +299,20 @@ function AppShell({ auth }) {
         className={`pointer-events-none top-0 z-40 w-full ${isLanding ? 'fixed inset-x-0' : 'sticky'}`}
       >
         <div className="flex h-[68px] items-center justify-between gap-2 px-3 md:h-[88px] md:px-6">
-          <Link
+          <GlassBar
+            as={Link}
             to={auth.user ? (role === 'business' ? '/dashboard' : '/home') : '/'}
-            className="lg-host lg-bar relative flex items-center min-h-[52px] px-4 no-underline md:min-h-[60px] md:px-5"
+            className="flex items-center min-h-[52px] px-4 no-underline md:min-h-[60px] md:px-5"
           >
-            <LiquidBackdrop />
             <LarderLogo />
-          </Link>
+          </GlassBar>
 
           {/* Desktop role-specific navigation */}
-          <nav
+          <GlassBar
+            as="nav"
             aria-label="Primary navigation"
-            className="lg-host lg-bar relative hidden items-center min-h-[60px] gap-8 px-7 md:flex"
+            className="hidden items-center min-h-[60px] gap-8 px-7 md:flex"
           >
-            <LiquidBackdrop />
             {!auth.user ? (
               <Link className={navLinkClass} to="/browse">
                 Browse deals
@@ -329,11 +342,10 @@ function AppShell({ auth }) {
                 </Link>
               </>
             )}
-          </nav>
+          </GlassBar>
 
           {/* Right actions */}
-          <div className="lg-host lg-bar relative flex items-center min-h-[52px] gap-1 p-1 md:min-h-[60px] md:gap-2 md:p-1.5">
-            <LiquidBackdrop />
+          <GlassBar className="flex items-center min-h-[52px] gap-1 p-1 md:min-h-[60px] md:gap-2 md:p-1.5">
             {!auth.user || role === 'customer' ? (
               <Link
                 to="/cart"
@@ -354,21 +366,21 @@ function AppShell({ auth }) {
               <>
                 <Link
                   to="/auth"
-                  className="lg-host relative inline-flex min-h-[48px] items-center rounded-full bg-[#FFFFFF]/40 px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#FFFFFF]/80"
+                  className="lg-host relative inline-flex min-h-[48px] items-center rounded-[10px] px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#FFFFFF]/25"
                 >
-                  <LiquidBackdrop />
+                  <LiquidBackdrop radius={10} />
                   Sign in
                 </Link>
                 <Link
                   to="/auth?role=business"
-                  className="lg-host relative hidden min-h-[48px] items-center rounded-full bg-[#F2A10B]/80 px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#F2A10B] sm:inline-flex"
+                  className="lg-host relative hidden min-h-[48px] items-center rounded-[10px] border border-current/30 px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#FFFFFF]/25 sm:inline-flex"
                 >
-                  <LiquidBackdrop />
+                  <LiquidBackdrop radius={10} />
                   List your kitchen
                 </Link>
               </>
             )}
-          </div>
+          </GlassBar>
         </div>
       </header>
 

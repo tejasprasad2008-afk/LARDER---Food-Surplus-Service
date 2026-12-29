@@ -13,7 +13,7 @@ const reducedMotion = () =>
  * @param {Object} props
  * @param {number} [props.radius] - corner radius in px
  */
-export function LiquidBackdrop({ radius = 999 }) {
+export function LiquidBackdrop({ radius = 12 }) {
   const layerRef = useRef(null);
   const hostRef = useRef(null);
   const [size, setSize] = useState(null);
@@ -41,7 +41,7 @@ export function LiquidBackdrop({ radius = 999 }) {
           padding="0"
           // Negative bends inward. Outward samples past the edge and leaves dark corner smudges.
           displacementScale={-36}
-          blurAmount={0.04}
+          blurAmount={0.12}
           saturation={150}
           aberrationIntensity={1}
           elasticity={reducedMotion() ? 0 : 0.18}

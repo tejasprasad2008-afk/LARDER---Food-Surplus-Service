@@ -116,7 +116,7 @@ export function BrowsePage() {
             type="button"
             onClick={() => setCategory(chip.id)}
             aria-pressed={active}
-            className={`min-h-[48px] shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
+            className={`min-h-[48px] shrink-0 rounded-xl border px-4 text-sm font-semibold transition-colors ${
               active
                 ? 'border-[#14532D] bg-[#14532D] text-[#FFFFFF]'
                 : 'border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F3F6F1]'
@@ -135,7 +135,7 @@ export function BrowsePage() {
             type="button"
             onClick={() => setDiet(active ? '' : chip.id)}
             aria-pressed={active}
-            className={`min-h-[48px] shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
+            className={`min-h-[48px] shrink-0 rounded-xl border px-4 text-sm font-semibold transition-colors ${
               active
                 ? 'border-[#14532D] bg-[#14532D] text-[#FFFFFF]'
                 : 'border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F3F6F1]'
@@ -150,7 +150,7 @@ export function BrowsePage() {
         type="button"
         onClick={() => setBudgetOnly((v) => !v)}
         aria-pressed={budgetOnly}
-        className={`min-h-[48px] shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
+        className={`min-h-[48px] shrink-0 rounded-xl border px-4 text-sm font-semibold transition-colors ${
           budgetOnly
             ? 'border-[#F2A10B] bg-[#F2A10B] text-[#1C1917]'
             : 'border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F3F6F1]'
@@ -163,7 +163,7 @@ export function BrowsePage() {
         type="button"
         onClick={() => setSort((s) => (s === 'ending_soon' ? 'distance' : 'ending_soon'))}
         aria-pressed={sort === 'ending_soon'}
-        className={`min-h-[48px] shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors ${
+        className={`min-h-[48px] shrink-0 rounded-xl border px-4 text-sm font-semibold transition-colors ${
           sort === 'ending_soon'
             ? 'border-[#C2371B] bg-[#fdece8] text-[#C2371B]'
             : 'border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F3F6F1]'
@@ -193,7 +193,7 @@ export function BrowsePage() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/location"
-            className="inline-flex min-h-[48px] items-center rounded-full border border-[#dce3d8] bg-[#FFFFFF] px-5 text-base font-semibold text-[#14532D] hover:bg-[#F3F6F1]"
+            className="inline-flex min-h-[48px] items-center rounded-xl border border-[#dce3d8] bg-[#FFFFFF] px-5 text-base font-semibold text-[#14532D] hover:bg-[#F3F6F1]"
           >
             Change area
           </Link>
@@ -201,7 +201,7 @@ export function BrowsePage() {
           <button
             type="button"
             onClick={() => setViewMode((v) => (v === 'list' ? 'map' : 'list'))}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#dce3d8] bg-[#FFFFFF] px-5 text-base font-semibold text-[#1C1917] hover:bg-[#F3F6F1]"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#dce3d8] bg-[#FFFFFF] px-5 text-base font-semibold text-[#1C1917] hover:bg-[#F3F6F1]"
           >
             {viewMode === 'list' ? (
               <>
@@ -219,7 +219,7 @@ export function BrowsePage() {
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#14532D] px-5 text-base font-semibold text-[#FFFFFF] md:hidden"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#14532D] px-5 text-base font-semibold text-[#FFFFFF] md:hidden"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             Filters
@@ -247,7 +247,7 @@ export function BrowsePage() {
                 type="button"
                 aria-label="Close filters"
                 onClick={() => setSheetOpen(false)}
-                className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full border border-[#dce3d8] text-[#1C1917]"
+                className="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#dce3d8] text-[#1C1917]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

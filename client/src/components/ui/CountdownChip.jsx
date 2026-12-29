@@ -43,7 +43,7 @@ export function CountdownChip({ pickupEnd, nowMs, itemLabel = 'Pickup' }) {
   return (
     <>
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold ${
+        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1 text-sm font-semibold ${
           urgent
             ? 'border-[#f2b8ad] bg-[#fdece8] text-[#C2371B]'
             : 'border-[#dce3d8] bg-[#F3F6F1] text-[#14532D]'

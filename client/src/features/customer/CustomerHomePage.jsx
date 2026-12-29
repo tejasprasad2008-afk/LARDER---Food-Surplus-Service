@@ -156,7 +156,7 @@ export function CustomerHomePage({ auth }) {
                   const found = HYDERABAD_AREAS.find((a) => a.id === e.target.value);
                   if (found) setArea(found);
                 }}
-                className="min-h-[48px] w-full rounded-full border border-[#dce3d8] bg-[#FFFFFF] pr-4 pl-10 text-base font-medium text-[#1C1917]"
+                className="min-h-[48px] w-full rounded-xl border border-[#dce3d8] bg-[#FFFFFF] pr-4 pl-10 text-base font-medium text-[#1C1917]"
               >
                 {HYDERABAD_AREAS.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -242,7 +242,7 @@ export function CustomerHomePage({ auth }) {
               type="button"
               onClick={() => setCategory(cat.id)}
               aria-pressed={active}
-              className={`min-h-[48px] rounded-full border px-5 text-base font-semibold transition-colors ${
+              className={`min-h-[48px] rounded-xl border px-5 text-base font-semibold transition-colors ${
                 active
                   ? 'border-[#14532D] bg-[#14532D] text-[#FFFFFF]'
                   : 'border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F3F6F1]'
@@ -310,7 +310,7 @@ export function CustomerHomePage({ auth }) {
             <button
               type="button"
               onClick={() => setCategory('')}
-              className="mt-4 inline-flex min-h-[52px] items-center rounded-full bg-[#F2A10B] px-6 text-[17px] font-semibold text-[#1C1917]"
+              className="mt-4 inline-flex min-h-[52px] items-center rounded-xl bg-[#F2A10B] px-6 text-[17px] font-semibold text-[#1C1917]"
             >
               Show all categories
             </button>

@@ -209,8 +209,8 @@
 }
 
 .dm-opts button[aria-pressed='true'] {
-  background: #8a6a3c;
-  color: #f6ecdc;
+  background: rgba(239, 227, 207, 0.18);
+  font-weight: 600;
 }
 
 .dm-add {
@@ -221,8 +221,8 @@
   margin-top: calc(42 * var(--u));
   padding: 0 calc(42 * var(--u));
   border-radius: calc(12 * var(--u));
-  background: rgba(239, 227, 207, 0.86);
-  color: #16120f;
+  border: 1px solid rgba(239, 227, 207, 0.38);
+  color: #f6ecdc;
   font:
     500 max(16px, calc(23 * var(--u))) Gelasio,
     Georgia,
