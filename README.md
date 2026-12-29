@@ -11,6 +11,19 @@ A mobile-first web marketplace where local bakeries, cafés, and kitchens in Hyd
 
 ---
 
+## Watch the ad
+
+<p align="center">
+  <a href="https://foodapp-one-jet.vercel.app/video/larder-ad.mp4">
+    <img src="docs/screenshots/larder-ad-preview.gif" alt="Larder ad: a chef cat in drag says to put the delivery app down" width="270" />
+  </a>
+  <br />
+  <a href="https://foodapp-one-jet.vercel.app/video/larder-ad.mp4"><strong>▶ Watch with sound (32 s)</strong></a>
+  · <a href="client/public/video/larder-ad.mp4">file in repo</a>
+</p>
+
+---
+
 ## Screenshots
 
 <table>
