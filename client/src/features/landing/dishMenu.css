@@ -1,0 +1,342 @@
+/* Sizes are design px on a 1440x810 stage (--u). */
+.dm-track {
+  --top: 68px;
+  --bottom: 60px;
+  --stage-h: calc(100svh - var(--top) - var(--bottom));
+  position: relative;
+  height: calc(3 * var(--stage-h));
+  background: #0c0b0b;
+}
+
+@media (min-width: 768px) {
+  .dm-track {
+    --top: 88px;
+    --bottom: 0px;
+  }
+}
+
+.dm-stage {
+  position: sticky;
+  top: var(--top);
+  height: var(--stage-h);
+  overflow: hidden;
+  container-type: size;
+  color: #efe3cf;
+  background: #0c0b0b;
+}
+
+.dm-nav,
+.dm-slides,
+.dm-chev {
+  --u: min(calc(100cqw / 1440), calc(100cqh / 810));
+}
+
+.dm-nav {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  padding-top: calc(36 * var(--u));
+  text-align: center;
+}
+
+.dm-mark {
+  font:
+    400 calc(31 * var(--u)) / 1 Gelasio,
+    Georgia,
+    serif;
+  letter-spacing: 0.3em;
+}
+
+.dm-tabs {
+  display: flex;
+  justify-content: center;
+  gap: calc(48 * var(--u));
+  margin-top: calc(32 * var(--u));
+}
+
+.dm-tabs button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  padding: 6px 4px;
+  font:
+    500 max(12px, calc(16 * var(--u))) Montserrat,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #958a80;
+  cursor: pointer;
+  transition:
+    color 0.4s,
+    border-color 0.4s;
+}
+
+.dm-tabs button[aria-current] {
+  color: #efe3cf;
+  border-bottom-color: #b9803a;
+}
+
+.dm-slides {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.dm-slot {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dm-sec,
+.dm-media,
+.dm-media > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dm-sec {
+  overflow: hidden;
+}
+
+.dm-media > * {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.dm-media video,
+.dm-plate {
+  opacity: 0;
+}
+
+.dm-media.playing video,
+.dm-media.done video,
+.dm-media.done .dm-plate {
+  opacity: 1;
+}
+
+.dm-sec::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(12, 11, 11, 0.72), rgba(12, 11, 11, 0) 26%);
+}
+
+.dm-dumplings::after {
+  background:
+    linear-gradient(180deg, rgba(12, 11, 11, 0.72), rgba(12, 11, 11, 0) 26%),
+    linear-gradient(90deg, rgba(12, 11, 11, 0.9), rgba(12, 11, 11, 0.72) 33%, transparent 56%);
+}
+
+.dm-copy {
+  position: absolute;
+  z-index: 3;
+  left: calc(93 * var(--u));
+  top: calc(232 * var(--u));
+  width: calc(560 * var(--u));
+}
+
+.dm-chicken .dm-copy {
+  top: calc(200 * var(--u));
+}
+
+.dm-copy > * {
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+
+.shown .dm-copy > * {
+  opacity: 1;
+  transition-delay: 0.09s;
+}
+
+.shown .dm-copy > :first-child {
+  transition-delay: 0s;
+}
+
+.dm-title {
+  margin: 0;
+  font:
+    500 calc(82 * var(--u)) / 1.02 Gelasio,
+    Georgia,
+    serif;
+  letter-spacing: -0.005em;
+}
+
+.dm-copy p {
+  margin: calc(26 * var(--u)) 0 0;
+  font:
+    400 max(14px, calc(20 * var(--u))) / 1.5 Inter,
+    Arial,
+    sans-serif;
+  color: #958a80;
+}
+
+.dm-opts {
+  display: flex;
+  width: max-content;
+  margin-top: calc(42 * var(--u));
+  overflow: hidden;
+  border: 1px solid rgba(239, 227, 207, 0.38);
+  border-radius: calc(9 * var(--u));
+}
+
+.dm-opts button {
+  height: max(36px, calc(54 * var(--u)));
+  padding: 0 max(12px, calc(29 * var(--u)));
+  border: 0;
+  border-left: 1px solid rgba(239, 227, 207, 0.38);
+  background: none;
+  color: inherit;
+  font:
+    400 max(13px, calc(17 * var(--u))) Inter,
+    Arial,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+
+.dm-opts button:first-child {
+  border-left: 0;
+}
+
+.dm-opts button[aria-pressed='true'] {
+  background: #8a6a3c;
+  color: #f6ecdc;
+}
+
+.dm-add {
+  display: inline-flex;
+  align-items: center;
+  height: max(44px, calc(64 * var(--u)));
+  margin-top: calc(42 * var(--u));
+  padding: 0 calc(42 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: #efe3cf;
+  color: #16120f;
+  font:
+    500 max(16px, calc(23 * var(--u))) Gelasio,
+    Georgia,
+    serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dm-chev {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(40 * var(--u));
+  translate: -50% 0;
+  width: max(44px, calc(50 * var(--u)));
+  height: max(44px, calc(40 * var(--u)));
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dm-chev svg {
+  width: 70%;
+  margin: auto;
+  fill: none;
+  stroke: #efe3cf;
+  stroke-width: 2;
+}
+
+/* Phones: dish fills the lower part, copy sits above it. */
+@media (max-width: 820px) {
+  .dm-nav,
+  .dm-slides,
+  .dm-chev {
+    --u: min(calc(100cqw / 390), 1.3px);
+  }
+
+  .dm-nav {
+    padding-top: calc(12 * var(--u));
+  }
+
+  .dm-mark {
+    font-size: calc(17 * var(--u));
+  }
+
+  .dm-tabs {
+    gap: calc(16 * var(--u));
+    margin-top: calc(12 * var(--u));
+  }
+
+  .dm-tabs button {
+    letter-spacing: 0.08em;
+  }
+
+  .dm-opts button {
+    padding: 0 14px;
+  }
+
+  .dm-media > * {
+    top: auto;
+    height: 62%;
+    object-position: 68% 50%;
+  }
+
+  .dm-dumplings .dm-media > * {
+    object-position: 60% 50%;
+  }
+
+  .dm-media::after {
+    content: '';
+    position: absolute;
+    inset: calc(38% - 1px) 0 auto;
+    height: 32%;
+    background: linear-gradient(
+      180deg,
+      #0c0b0b,
+      rgba(12, 11, 11, 0.85) 25%,
+      rgba(12, 11, 11, 0.4) 60%,
+      transparent
+    );
+  }
+
+  .dm-copy,
+  .dm-chicken .dm-copy {
+    left: calc(22 * var(--u));
+    top: calc(102 * var(--u));
+    width: calc(346 * var(--u));
+  }
+
+  .dm-title {
+    font-size: calc(40 * var(--u));
+  }
+
+  .dm-copy p {
+    margin-top: calc(10 * var(--u));
+  }
+
+  .dm-opts,
+  .dm-add {
+    margin-top: calc(14 * var(--u));
+    border-radius: 10px;
+  }
+
+  .dm-add {
+    padding: 0 22px;
+  }
+
+  .dm-chev {
+    bottom: calc(8 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-slides,
+  .dm-copy > *,
+  .dm-tabs button {
+    transition: none;
+  }
+}

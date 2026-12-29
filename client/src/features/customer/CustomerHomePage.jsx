@@ -273,13 +273,13 @@ export function CustomerHomePage({ auth }) {
         </div>
 
         {loading ? (
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             <Skeleton height="320px" />
             <Skeleton height="320px" />
             <Skeleton height="320px" />
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {closingSoonDeals.map((item) => (
               <ListingCard key={item.id} listing={item} nowMs={nowMs} />
             ))}
@@ -316,7 +316,7 @@ export function CustomerHomePage({ auth }) {
             </button>
           </Card>
         ) : (
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {listings.slice(0, 6).map((item) => (
               <ListingCard key={item.id} listing={item} nowMs={nowMs} />
             ))}
@@ -337,7 +337,7 @@ export function CustomerHomePage({ auth }) {
             </p>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {pastOrders.map((order) => (
               <Card key={order.id} className="flex items-center justify-between gap-4">
                 <div>

@@ -263,7 +263,7 @@ export function BrowsePage() {
       <Toast tone="error">{error}</Toast>
 
       {loading ? (
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           <Skeleton height="320px" />
           <Skeleton height="320px" />
           <Skeleton height="320px" />
@@ -284,7 +284,7 @@ export function BrowsePage() {
           <Button onClick={handleShowAllAreas}>Show all areas</Button>
         </Card>
       ) : (
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {listings.map((item) => (
             <ListingCard key={item.id} listing={item} nowMs={nowMs} />
           ))}

@@ -7,7 +7,7 @@ import { computeCurrentPrice } from '../../../server/src/utils/pricing.js';
 import { formatMadeAt, getFreshnessStatus } from '../../../server/src/utils/freshness.js';
 import { BUSINESSES, DEMO_CUSTOMER, DEMO_KITCHEN, HISTORY, LISTINGS } from './seed.js';
 
-const DB_KEY = 'larder_mock_db_v1';
+const DB_KEY = 'larder_mock_db_v2';
 const CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;

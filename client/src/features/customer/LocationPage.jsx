@@ -138,7 +138,7 @@ export function LocationPage() {
             </p>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {listings.map((item) => (
               <Card key={item.id} className="flex flex-col justify-between gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">

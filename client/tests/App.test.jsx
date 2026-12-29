@@ -45,17 +45,13 @@ describe('App routing, roles, and landing page', () => {
     });
 
     render(<App />);
-    expect(
-      screen.queryByRole('heading', { name: /Good food, half the price, before closing time\./i })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Midnight\s*Fudge/i })).not.toBeInTheDocument();
   });
 
   it('renders landing page when signed out with zero accessibility violations', async () => {
     const { container } = render(<App />);
 
-    expect(
-      screen.getByRole('heading', { name: /Good food, half the price, before closing time\./i })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Midnight\s*Fudge/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Available before closing/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /How Larder works/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /What you can rescue/i })).toBeInTheDocument();

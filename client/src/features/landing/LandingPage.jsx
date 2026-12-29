@@ -7,7 +7,8 @@ import { Button } from '../../components/ui/Button.jsx';
 import { Input } from '../../components/ui/Input.jsx';
 import { Toast } from '../../components/ui/Toast.jsx';
 import { ListingCard } from '../customer/ListingCard.jsx';
-import { HeroVideoSection } from './HeroVideoSection.jsx';
+import { DishMenu } from './DishMenu.jsx';
+import { FudgeStory } from './FudgeStory.jsx';
 
 const CATEGORY_SHOWCASE = [
   {
@@ -117,11 +118,12 @@ export function LandingPage() {
 
   return (
     <div className="w-full">
-      <HeroVideoSection />
+      <FudgeStory />
+      <DishMenu />
 
       {/* Live deals */}
       <section aria-labelledby="live-deals-heading" className="w-full bg-[#FFFFFF] py-14 md:py-24">
-        <div className="mx-auto max-w-[1280px] space-y-10 px-6 md:px-10">
+        <div className="space-y-10 px-6 md:px-10">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="space-y-3">
               <h2
@@ -175,7 +177,7 @@ export function LandingPage() {
 
       {/* How it works */}
       <section aria-labelledby="how-heading" className="w-full bg-[#F3F6F1] py-14 md:py-24">
-        <div className="mx-auto max-w-[1280px] space-y-12 px-6 md:px-10">
+        <div className="space-y-12 px-6 md:px-10">
           <div className="max-w-2xl space-y-3">
             <h2
               id="how-heading"
@@ -202,7 +204,7 @@ export function LandingPage() {
 
       {/* Food categories */}
       <section aria-labelledby="categories-heading" className="w-full bg-[#FFFFFF] py-14 md:py-24">
-        <div className="mx-auto max-w-[1280px] space-y-10 px-6 md:px-10">
+        <div className="space-y-10 px-6 md:px-10">
           <div className="space-y-3">
             <h2
               id="categories-heading"
@@ -246,7 +248,7 @@ export function LandingPage() {
 
       {/* Section for kitchens */}
       <section aria-labelledby="kitchens-heading" className="w-full bg-[#14532D] py-14 md:py-24">
-        <div className="mx-auto grid max-w-[1280px] gap-10 px-6 md:grid-cols-12 md:items-center md:px-10">
+        <div className="grid gap-10 px-6 md:grid-cols-12 md:items-center md:px-10">
           <div className="space-y-4 md:col-span-8">
             <h2
               id="kitchens-heading"
@@ -278,7 +280,7 @@ export function LandingPage() {
         aria-labelledby="contact-heading"
         className="w-full bg-[#F3F6F1] py-14 md:py-24"
       >
-        <div className="mx-auto grid max-w-[1280px] gap-12 px-6 md:px-10 lg:grid-cols-12">
+        <div className="grid gap-12 px-6 md:px-10 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-5">
             <div className="space-y-3">
               <h2

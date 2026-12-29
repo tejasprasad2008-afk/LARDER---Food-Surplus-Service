@@ -247,7 +247,7 @@ export function BusinessDashboardPage({ auth }) {
       ) : null}
 
       {!loading && tab === 'listings' ? (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {listings.length === 0 ? (
             <Card className="bg-[#F3F6F1] md:col-span-2">
               <p className="m-0 text-base text-[#1C1917]">

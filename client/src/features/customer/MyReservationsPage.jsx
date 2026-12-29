@@ -113,7 +113,7 @@ export function MyReservationsPage({ auth }) {
           <p className="text-slate-600">No reservations in this tab.</p>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((r) => (
             <Card key={r.id}>
               <div className="flex flex-wrap items-center justify-between gap-2">

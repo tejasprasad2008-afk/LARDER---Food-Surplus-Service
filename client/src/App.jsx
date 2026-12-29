@@ -115,11 +115,7 @@ function LarderLogo({ light = false }) {
  * Page container for non-hero routes.
  */
 function SubpageContainer({ children }) {
-  return (
-    <div className="mx-auto w-full max-w-[1280px] px-6 py-8 pb-24 md:px-10 md:py-14 md:pb-20">
-      {children}
-    </div>
-  );
+  return <div className="w-full px-6 py-8 pb-24 md:px-10 md:py-14 md:pb-20">{children}</div>;
 }
 
 /**
@@ -168,7 +164,7 @@ function RootRoute({ auth }) {
   if (auth.loading) {
     return (
       <div className="min-h-[100svh] bg-[#F3F6F1] p-6 pt-28 md:p-10 md:pt-32">
-        <div className="mx-auto max-w-[1280px] space-y-6">
+        <div className="space-y-6">
           <Skeleton height="420px" />
           <div className="grid gap-6 md:grid-cols-3">
             <Skeleton height="220px" />
@@ -189,7 +185,7 @@ function RootRoute({ auth }) {
 /**
  * Avatar dropdown menu for signed-in users.
  */
-function AvatarMenu({ auth, transparentHeader }) {
+function AvatarMenu({ auth }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
@@ -223,11 +219,7 @@ function AvatarMenu({ auth, transparentHeader }) {
         aria-haspopup="menu"
         aria-label="Account menu"
         onClick={() => setOpen((v) => !v)}
-        className={`inline-flex min-h-[48px] items-center gap-2 rounded-full border px-3 py-1.5 text-[17px] font-semibold transition-colors ${
-          transparentHeader
-            ? 'border-[#FFFFFF]/55 bg-[#1C1917]/55 text-[#FFFFFF] backdrop-blur-md hover:bg-[#1C1917]/80'
-            : 'border-[#dce3d8] bg-[#F3F6F1] text-[#1C1917] hover:bg-[#e7ede4]'
-        }`}
+        className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#dce3d8] bg-[#F3F6F1] px-3 py-1.5 text-[17px] font-semibold text-[#1C1917] transition-colors hover:bg-[#e7ede4]"
       >
         <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#14532D] text-sm font-bold text-[#FFFFFF]">
           {initials}
@@ -265,15 +257,12 @@ function AvatarMenu({ auth, transparentHeader }) {
 }
 
 /**
- * Inner router shell handling transparent-over-hero vs solid scrolled header,
- * role-specific navigation, and mobile bottom tabs.
+ * Inner router shell handling the header, role-specific navigation, and mobile bottom tabs.
  */
 function AppShell({ auth }) {
   const { pathname } = useLocation();
-  const [scrolled, setScrolled] = useState(false);
 
   const isLanding = pathname === '/' && !auth.user && !auth.loading;
-  const transparentHeader = isLanding && !scrolled;
   const role = auth.profile?.role || 'customer';
   const cartCount = useCart().reduce((sum, i) => sum + i.quantity, 0);
 
@@ -282,18 +271,8 @@ function AppShell({ auth }) {
     document.documentElement.scrollTop = 0;
   }, [pathname]);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const navLinkClass = `inline-flex min-h-[48px] items-center text-[17px] font-medium no-underline transition-colors ${
-    transparentHeader
-      ? 'text-[#FFFFFF] hover:text-[#F2A10B]'
-      : 'text-[#1C1917] hover:text-[#14532D]'
-  }`;
+  const navLinkClass =
+    'inline-flex min-h-[48px] items-center text-[17px] font-medium text-[#1C1917] no-underline transition-colors hover:text-[#14532D]';
 
   return (
     <div id="top" className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#1C1917]">
@@ -301,22 +280,14 @@ function AppShell({ auth }) {
         {STRINGS.skipToMain}
       </a>
 
-      {/* Header: 68px phone / 88px desktop, transparent over hero, solid white on scroll */}
-      <header
-        className={`z-40 w-full transition-all duration-200 ${
-          isLanding ? 'fixed inset-x-0 top-0' : 'sticky top-0'
-        } ${
-          transparentHeader
-            ? 'bg-gradient-to-b from-[#1C1917]/75 to-transparent text-[#FFFFFF]'
-            : 'bg-[#FFFFFF] text-[#1C1917] shadow-[0_4px_20px_rgba(28,25,23,0.08)]'
-        }`}
-      >
-        <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between gap-4 px-5 md:h-[88px] md:px-10">
+      {/* Header: 68px phone / 88px desktop. The landing page's pinned sections rely on these heights. */}
+      <header className="sticky top-0 z-40 w-full bg-[#FFFFFF] text-[#1C1917] shadow-[0_4px_20px_rgba(28,25,23,0.08)]">
+        <div className="flex h-[68px] items-center justify-between gap-4 px-5 md:h-[88px] md:px-10">
           <Link
             to={auth.user ? (role === 'business' ? '/dashboard' : '/home') : '/'}
             className="no-underline"
           >
-            <LarderLogo light={transparentHeader} />
+            <LarderLogo />
           </Link>
 
           {/* Desktop role-specific navigation */}
@@ -369,16 +340,12 @@ function AppShell({ auth }) {
               </Link>
             ) : null}
             {auth.user ? (
-              <AvatarMenu auth={auth} transparentHeader={transparentHeader} />
+              <AvatarMenu auth={auth} />
             ) : (
               <>
                 <Link
                   to="/auth"
-                  className={`inline-flex min-h-[48px] items-center rounded-full border px-5 text-[17px] font-semibold no-underline transition-colors ${
-                    transparentHeader
-                      ? 'border-[#FFFFFF]/70 bg-[#1C1917]/45 text-[#FFFFFF] backdrop-blur-md hover:bg-[#FFFFFF] hover:text-[#1C1917]'
-                      : 'border-[#dce3d8] bg-[#FFFFFF] text-[#1C1917] hover:bg-[#F3F6F1]'
-                  }`}
+                  className="inline-flex min-h-[48px] items-center rounded-full border border-[#dce3d8] bg-[#FFFFFF] px-5 text-[17px] font-semibold text-[#1C1917] no-underline transition-colors hover:bg-[#F3F6F1]"
                 >
                   Sign in
                 </Link>
@@ -548,7 +515,7 @@ function AppShell({ auth }) {
 
       {/* Footer */}
       <footer className="bg-[#1C1917] px-6 pt-14 pb-24 text-[#d6d3d1] md:px-10 md:pb-14">
-        <div className="mx-auto max-w-[1280px] space-y-12">
+        <div className="space-y-12">
           <div className="grid gap-10 sm:grid-cols-3">
             <div>
               <h2 className="mb-4 text-base font-bold text-[#FFFFFF]">Explore</h2>
