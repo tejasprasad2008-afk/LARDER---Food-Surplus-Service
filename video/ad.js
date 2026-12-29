@@ -493,7 +493,7 @@ const scenes = {
         box(-600, -14, 1200, 28, 14, '#fff', '#fff', 0, false)
       );
     if (t > 2.2)
-      at(830, 1230, { s: back(ramp(t, 2.2, 0.3)), r: 0.1 }, () =>
+      at(740, 1230, { s: back(ramp(t, 2.2, 0.3)), r: 0.1 }, () =>
         text('math = mathing', 0, 0, 76, { font: 'round' })
       );
     text('example deal', 900, 1350, 40, { font: 'round', lw: 9 });
