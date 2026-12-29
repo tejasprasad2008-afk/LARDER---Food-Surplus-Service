@@ -12,6 +12,7 @@ import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { Toast } from '../../components/ui/Toast.jsx';
 import { BusinessProfileForm } from './BusinessProfileForm.jsx';
 import { QuickListingForm } from './QuickListingForm.jsx';
+import './BusinessDashboard.css';
 
 const AnalyticsPanel = lazy(() => import('./AnalyticsPanel.jsx'));
 
@@ -328,7 +329,7 @@ export function BusinessDashboardPage({ auth }) {
                   <div>
                     <div className="text-lg font-bold text-[#1C1917]">{r.listing_title}</div>
                     <div className="text-base text-[#57534e]">
-                      Qty {r.quantity} · ₹{r.price_locked} · Code:{' '}
+                      Qty {r.quantity} · ₹{r.price_locked * r.quantity} · Code:{' '}
                       <strong className="tracking-wider text-[#14532D]">{r.pickup_code}</strong>
                     </div>
                   </div>

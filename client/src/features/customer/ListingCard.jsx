@@ -3,6 +3,7 @@ import { AlertTriangle, MapPin, Navigation } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Card } from '../../components/ui/Card.jsx';
 import { CountdownChip } from '../../components/ui/CountdownChip.jsx';
+import { setCartQuantity, useCart } from '../cart/cartStore.js';
 
 const DIET_LABELS = {
   veg: 'Veg',
@@ -18,6 +19,7 @@ const DIET_LABELS = {
  * @param {number} props.nowMs
  */
 export function ListingCard({ listing, nowMs }) {
+  const inBag = useCart().find((i) => i.listingId === listing.id)?.quantity || 0;
   const freshnessTone =
     listing.freshness?.code === 'last_call'
       ? 'danger'
@@ -119,6 +121,15 @@ export function ListingCard({ listing, nowMs }) {
                 Get directions
               </a>
             </div>
+
+            <button
+              type="button"
+              className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#F2A10B] px-4 font-semibold text-[#1C1917] hover:bg-[#d98e07] disabled:cursor-not-allowed disabled:opacity-55"
+              onClick={() => setCartQuantity(listing.id, inBag + 1)}
+              disabled={inBag >= Math.min(10, listing.quantity_left)}
+            >
+              {inBag > 0 ? `In bag (${inBag}) · add one more` : 'Add to bag'}
+            </button>
           </div>
         </div>
       </article>

@@ -7,6 +7,8 @@ import { Button } from '../../components/ui/Button.jsx';
 import { Card } from '../../components/ui/Card.jsx';
 import { Input } from '../../components/ui/Input.jsx';
 import { Toast } from '../../components/ui/Toast.jsx';
+import { MOCK } from '../../mock/isMock.js';
+import { DemoSignIn } from '../../mock/DemoSignIn.jsx';
 
 /**
  * Sign-in and sign-up page supporting email/password, magic link, and Google Sign-In.
@@ -14,6 +16,10 @@ import { Toast } from '../../components/ui/Toast.jsx';
  * @param {() => void} [props.onSuccess] - Callback after completing auth/onboarding.
  */
 export function AuthPage({ onSuccess }) {
+  return MOCK ? <DemoSignIn onSuccess={onSuccess} /> : <CredentialAuthPage onSuccess={onSuccess} />;
+}
+
+function CredentialAuthPage({ onSuccess }) {
   const [searchParams] = useSearchParams();
   const initialRole = searchParams.get('role') === 'business' ? 'business' : 'customer';
   const initialMode =

@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../services/supabaseClient.js';
 import { apiRequest } from '../../services/apiClient.js';
+import { MOCK } from '../../mock/isMock.js';
+import { useMockAuth } from '../../mock/useMockAuth.js';
 
 /**
  * Manages Supabase Auth session and fetches the server-side user profile.
  * @returns {object} Auth state and actions.
  */
-export function useAuth() {
+function useSupabaseAuth() {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(Boolean(supabase));
@@ -78,3 +80,6 @@ export function useAuth() {
     signOut,
   };
 }
+
+/** Real Supabase session, or the demo session in mock mode. */
+export const useAuth = MOCK ? useMockAuth : useSupabaseAuth;

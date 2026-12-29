@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "dev": "concurrently -n server,client -c green,cyan \"npm run dev --workspace=server\" \"npm run dev --workspace=client\"",
+    "dev:mock": "npm run dev:mock --workspace=client",
     "setup": "npm install && (test -f .env || cp .env.example .env)",
     "setup:run": "npm run setup && npm run dev",
     "build": "NODE_ENV=production npm run build --workspace=client",

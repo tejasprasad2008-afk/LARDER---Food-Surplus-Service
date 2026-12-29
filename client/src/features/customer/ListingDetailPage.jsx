@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, MapPin, Navigation, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '../../services/apiClient.js';
-import { getDevSeedListingById, reserveDevSeedListing } from '../../data/devSeedListings.js';
+import { setCartQuantity, clampQuantity } from '../cart/cartStore.js';
 import { useCountdownNow } from '../../hooks/useCountdownNow.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
@@ -14,33 +14,22 @@ import { Toast } from '../../components/ui/Toast.jsx';
 
 /**
  * Listing detail page with photo, business FSSAI, honest surplus disclaimer,
- * and atomic reservation (plus dev-seed simulation in local development).
- * @param {object} props
- * @param {object} props.auth
+ * and add-to-bag / reserve-now actions.
  */
-export function ListingDetailPage({ auth }) {
+export function ListingDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const nowMs = useCountdownNow();
   const [listing, setListing] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const [added, setAdded] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError('');
-
-    const devItem = getDevSeedListingById(id);
-    if (devItem) {
-      setListing(devItem);
-      setLoading(false);
-      return () => {
-        active = false;
-      };
-    }
 
     apiRequest(`/listings/${id}`)
       .then((data) => {
@@ -57,34 +46,16 @@ export function ListingDetailPage({ auth }) {
     };
   }, [id]);
 
-  const handleReserve = async (e) => {
-    e.preventDefault();
-    if (!auth.accessToken) {
-      navigate('/auth');
-      return;
-    }
-    setSubmitting(true);
-    setError('');
-    try {
-      if (id?.startsWith('dev-seed-') && import.meta.env.DEV) {
-        reserveDevSeedListing(id, Number(quantity));
-        navigate('/reservations');
-        return;
-      }
+  const addToBag = () => {
+    const qty = clampQuantity(quantity, listing.quantity_left);
+    setCartQuantity(listing.id, qty);
+    setAdded(`Added ${qty} to your bag.`);
+  };
 
-      const idempotencyKey = crypto.randomUUID();
-      await apiRequest('/reservations', {
-        method: 'POST',
-        token: auth.accessToken,
-        headers: { 'Idempotency-Key': idempotencyKey },
-        body: JSON.stringify({ listingId: id, quantity: Number(quantity) }),
-      });
-      navigate('/reservations');
-    } catch (err) {
-      setError(err.message || 'Could not complete reservation');
-    } finally {
-      setSubmitting(false);
-    }
+  const handleReserve = (e) => {
+    e.preventDefault();
+    addToBag();
+    navigate('/checkout');
   };
 
   if (loading) return <Skeleton height="340px" />;
@@ -187,7 +158,7 @@ export function ListingDetailPage({ auth }) {
             </p>
           </div>
 
-          <Toast tone="error">{error}</Toast>
+          <Toast tone="success">{added}</Toast>
 
           <form onSubmit={handleReserve} className="space-y-4">
             <Input
@@ -199,18 +170,25 @@ export function ListingDetailPage({ auth }) {
               onChange={(e) => setQuantity(e.target.value)}
               required
             />
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={submitting || listing.quantity_left < 1}
-            >
+            <Button type="submit" className="w-full" disabled={listing.quantity_left < 1}>
               {listing.quantity_left < 1
                 ? 'Sold out'
-                : submitting
-                  ? 'Reserving...'
-                  : `Reserve · Pay ₹${totalPayable} at counter`}
+                : `Reserve now · Pay ₹${totalPayable} at counter`}
+            </Button>
+            <Button
+              variant="secondary"
+              className="w-full"
+              onClick={addToBag}
+              disabled={listing.quantity_left < 1}
+            >
+              Add to bag
             </Button>
           </form>
+          {added ? (
+            <Link className="block text-center font-semibold text-[#14532D] underline" to="/cart">
+              View bag
+            </Link>
+          ) : null}
         </div>
       </Card>
     </section>

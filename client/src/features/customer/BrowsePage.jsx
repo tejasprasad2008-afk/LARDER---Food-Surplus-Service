@@ -2,7 +2,6 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { List, Map as MapIcon, SlidersHorizontal, X } from 'lucide-react';
 import { apiRequest } from '../../services/apiClient.js';
-import { getDevSeedListings } from '../../data/devSeedListings.js';
 import { useCountdownNow } from '../../hooks/useCountdownNow.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Card } from '../../components/ui/Card.jsx';
@@ -80,31 +79,13 @@ export function BrowsePage() {
       apiRequest(`/listings?${params.toString()}`)
         .then((data) => {
           if (!active) return;
-          const apiDeals = data.listings || [];
-          const fallback =
-            apiDeals.length > 0
-              ? apiDeals
-              : getDevSeedListings(area).filter(
-                  (d) =>
-                    (!diet || d.diet_type === diet) &&
-                    (!category || d.category === category) &&
-                    (!budgetOnly || d.current_price <= 150)
-                );
-          setListings(fallback);
+          setListings(data.listings || []);
           setMealsRescued(Number(data.mealsRescued || 0));
           setError('');
         })
         .catch((err) => {
           if (!active) return;
-          const fallback = getDevSeedListings(area).filter(
-            (d) => (!diet || d.diet_type === diet) && (!category || d.category === category)
-          );
-          if (fallback.length > 0) {
-            setListings(fallback);
-            setError('');
-          } else {
-            setError(err.message || 'Could not load nearby deals');
-          }
+          setError(err.message || 'Could not load nearby deals');
         })
         .finally(() => {
           if (active) setLoading(false);

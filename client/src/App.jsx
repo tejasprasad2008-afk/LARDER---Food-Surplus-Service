@@ -7,6 +7,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useSearchParams,
 } from 'react-router-dom';
 import {
   ChevronDown,
@@ -21,6 +22,8 @@ import {
 import { STRINGS } from './constants/strings.js';
 import { Skeleton } from './components/ui/Skeleton.jsx';
 import { useAuth } from './features/auth/useAuth.js';
+import { clearCart, useCart } from './features/cart/cartStore.js';
+import { MOCK } from './mock/isMock.js';
 import { LandingPage } from './features/landing/LandingPage.jsx';
 
 const CustomerHomePage = lazy(() =>
@@ -55,6 +58,18 @@ const MyReservationsPage = lazy(() =>
     default: m.MyReservationsPage,
   }))
 );
+const CartPage = lazy(() =>
+  import('./features/cart/CartPage.jsx').then((m) => ({ default: m.CartPage }))
+);
+const CheckoutPage = lazy(() =>
+  import('./features/cart/CheckoutPage.jsx').then((m) => ({ default: m.CheckoutPage }))
+);
+const ConfirmationPage = lazy(() =>
+  import('./features/cart/ConfirmationPage.jsx').then((m) => ({ default: m.ConfirmationPage }))
+);
+const DemoBar = MOCK
+  ? lazy(() => import('./mock/DemoBar.jsx').then((m) => ({ default: m.DemoBar })))
+  : null;
 const LegalPage = lazy(() =>
   import('./features/legal/LegalPages.jsx').then((m) => ({ default: m.LegalPage }))
 );
@@ -112,9 +127,14 @@ function SubpageContainer({ children }) {
  */
 function AuthRoute({ auth }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const handleSuccess = async () => {
     const prof = await auth.refreshProfile();
-    navigate(prof?.role === 'business' ? '/dashboard' : '/home', { replace: true });
+    const next = params.get('next');
+    // Only same-app paths, so a crafted link cannot send people elsewhere.
+    const safeNext = next && /^\/(?![/\\])/.test(next) ? next : null;
+    const home = prof?.role === 'business' ? '/dashboard' : '/home';
+    navigate(prof?.role === 'business' ? home : safeNext || home, { replace: true });
   };
   return <AuthPage onSuccess={handleSuccess} />;
 }
@@ -123,6 +143,7 @@ function AuthRoute({ auth }) {
  * Protects private routes by authentication and optional role.
  */
 function ProtectedRoute({ auth, requiredRole, children }) {
+  const { pathname } = useLocation();
   if (auth.loading) {
     return (
       <SubpageContainer>
@@ -131,7 +152,7 @@ function ProtectedRoute({ auth, requiredRole, children }) {
     );
   }
   if (!auth.user) {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to={`/auth?next=${encodeURIComponent(pathname)}`} replace />;
   }
   const role = auth.profile?.role || 'customer';
   if (requiredRole && role !== requiredRole) {
@@ -190,6 +211,7 @@ function AvatarMenu({ auth, transparentHeader }) {
   const handleSignOut = async () => {
     setOpen(false);
     await auth.signOut();
+    clearCart();
     navigate('/', { replace: true });
   };
 
@@ -253,6 +275,12 @@ function AppShell({ auth }) {
   const isLanding = pathname === '/' && !auth.user && !auth.loading;
   const transparentHeader = isLanding && !scrolled;
   const role = auth.profile?.role || 'customer';
+  const cartCount = useCart().reduce((sum, i) => sum + i.quantity, 0);
+
+  // New page starts at the top instead of inheriting the last scroll position.
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -326,6 +354,20 @@ function AppShell({ auth }) {
 
           {/* Right actions */}
           <div className="flex items-center gap-3">
+            {!auth.user || role === 'customer' ? (
+              <Link
+                to="/cart"
+                aria-label={`Bag, ${cartCount} items`}
+                className={`relative inline-flex min-h-[48px] min-w-[48px] items-center justify-center ${navLinkClass}`}
+              >
+                <ShoppingBag className="h-6 w-6" aria-hidden="true" />
+                {cartCount > 0 ? (
+                  <span className="absolute top-1 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F2A10B] px-1 text-xs font-bold text-[#1C1917]">
+                    {cartCount}
+                  </span>
+                ) : null}
+              </Link>
+            ) : null}
             {auth.user ? (
               <AvatarMenu auth={auth} transparentHeader={transparentHeader} />
             ) : (
@@ -353,6 +395,11 @@ function AppShell({ auth }) {
       </header>
 
       <main id="main-content" className="w-full flex-1" tabIndex={-1}>
+        {DemoBar && !isLanding ? (
+          <Suspense fallback={null}>
+            <DemoBar auth={auth} />
+          </Suspense>
+        ) : null}
         <Suspense
           fallback={
             <SubpageContainer>
@@ -413,6 +460,34 @@ function AppShell({ auth }) {
                 <ProtectedRoute auth={auth} requiredRole="customer">
                   <SubpageContainer>
                     <MyReservationsPage auth={auth} />
+                  </SubpageContainer>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/cart"
+              element={
+                <SubpageContainer>
+                  <CartPage />
+                </SubpageContainer>
+              }
+            />
+            <Route
+              path="/checkout"
+              element={
+                <ProtectedRoute auth={auth} requiredRole="customer">
+                  <SubpageContainer>
+                    <CheckoutPage auth={auth} />
+                  </SubpageContainer>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/confirmation"
+              element={
+                <ProtectedRoute auth={auth} requiredRole="customer">
+                  <SubpageContainer>
+                    <ConfirmationPage auth={auth} />
                   </SubpageContainer>
                 </ProtectedRoute>
               }

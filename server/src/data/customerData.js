@@ -196,7 +196,7 @@ export async function findReservationsByCustomerId(
     `SELECT
        r.id, r.listing_id, r.quantity, r.price_locked, r.pickup_code,
        r.status, r.created_at, r.collected_at,
-       l.title AS listing_title, l.pickup_start, l.pickup_end, l.best_before,
+       l.title AS listing_title, l.original_price, l.pickup_start, l.pickup_end, l.best_before,
        b.name AS business_name, b.address AS business_address,
        b.lat AS business_lat, b.lng AS business_lng,
        b.fssai_number AS business_fssai, b.cancel_cutoff_minutes

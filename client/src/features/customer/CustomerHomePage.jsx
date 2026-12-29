@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, MapPin, ShoppingBag } from 'lucide-react';
 import { apiRequest } from '../../services/apiClient.js';
-import { getDevSeedListings, getDevSeedReservations } from '../../data/devSeedListings.js';
 import { useCountdownNow } from '../../hooks/useCountdownNow.js';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Card } from '../../components/ui/Card.jsx';
@@ -77,26 +76,13 @@ export function CustomerHomePage({ auth }) {
     ])
       .then(([listRes, resRes]) => {
         if (!active) return;
-        const apiListings = listRes.listings || [];
-        const fallback =
-          apiListings.length > 0
-            ? apiListings
-            : getDevSeedListings(area).filter((d) => !category || d.category === category);
-        setListings(fallback);
-        setReservations([...getDevSeedReservations(), ...(resRes.reservations || [])]);
+        setListings(listRes.listings || []);
+        setReservations(resRes.reservations || []);
         setError('');
       })
       .catch((err) => {
         if (!active) return;
-        const fallback = getDevSeedListings(area).filter(
-          (d) => !category || d.category === category
-        );
-        if (fallback.length > 0) {
-          setListings(fallback);
-          setError('');
-        } else {
-          setError(err.message || 'Could not load your home feed');
-        }
+        setError(err.message || 'Could not load your home feed');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -211,7 +197,7 @@ export function CustomerHomePage({ auth }) {
               <div className="space-y-2">
                 <Badge tone="success">Active reservation</Badge>
                 <h2 id="active-pickup-heading" className="m-0 text-2xl font-bold text-[#1C1917]">
-                  {activeReservation.title}
+                  {activeReservation.listing_title}
                 </h2>
                 <p className="m-0 text-base text-[#57534e]">
                   {activeReservation.business_name} · {activeReservation.quantity} × ₹
@@ -221,7 +207,7 @@ export function CustomerHomePage({ auth }) {
                   <CountdownChip
                     pickupEnd={activeReservation.pickup_end}
                     nowMs={nowMs}
-                    itemLabel={activeReservation.title}
+                    itemLabel={activeReservation.listing_title}
                   />
                 ) : null}
               </div>
@@ -355,7 +341,7 @@ export function CustomerHomePage({ auth }) {
             {pastOrders.map((order) => (
               <Card key={order.id} className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-lg font-semibold text-[#1C1917]">{order.title}</div>
+                  <div className="text-lg font-semibold text-[#1C1917]">{order.listing_title}</div>
                   <div className="text-sm text-[#57534e]">
                     {order.business_name} · {order.quantity} × ₹{order.price_locked}
                   </div>

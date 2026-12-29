@@ -1,3 +1,5 @@
+import { MOCK } from '../mock/isMock.js';
+
 const API_BASE = '/api';
 
 /**
@@ -7,6 +9,15 @@ const API_BASE = '/api';
  * @returns {Promise<unknown>} Parsed `data` payload from API envelope.
  */
 export async function apiRequest(path, options = {}) {
+  // Literal env check so production builds drop the mock backend entirely.
+  if (import.meta.env.VITE_MOCK === 'true' && MOCK) {
+    const [{ mockRequest }, { getDemoUser }] = await Promise.all([
+      import('../mock/mockApi.js'),
+      import('../mock/session.js'),
+    ]);
+    return mockRequest(path, options, options.token ? getDemoUser() : null);
+  }
+
   const { token, headers, ...rest } = options;
   const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
 

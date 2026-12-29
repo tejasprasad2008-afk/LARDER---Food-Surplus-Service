@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Mail, MapPin, ShieldAlert } from 'lucide-react';
 import { apiRequest } from '../../services/apiClient.js';
-import { getDevSeedListings } from '../../data/devSeedListings.js';
 import { useCountdownNow } from '../../hooks/useCountdownNow.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Input } from '../../components/ui/Input.jsx';
@@ -96,13 +95,11 @@ export function LandingPage() {
     apiRequest('/listings?lat=17.4483&lng=78.3489&limit=3')
       .then((data) => {
         if (!active) return;
-        const apiDeals = data.listings || [];
-        setDeals(apiDeals.length > 0 ? apiDeals : getDevSeedListings().slice(0, 3));
+        setDeals(data.listings || []);
         setMealsRescued(Number(data.mealsRescued || 0));
       })
       .catch(() => {
-        if (!active) return;
-        setDeals(getDevSeedListings().slice(0, 3));
+        if (active) setDeals([]);
       });
     return () => {
       active = false;

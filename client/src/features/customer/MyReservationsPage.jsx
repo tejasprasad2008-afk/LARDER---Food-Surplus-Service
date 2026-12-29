@@ -1,46 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import QRCode from 'qrcode';
 import { apiRequest } from '../../services/apiClient.js';
-import { cancelDevSeedReservation, getDevSeedReservations } from '../../data/devSeedListings.js';
+import { PickupDetails, PickupQr } from './PickupPass.jsx';
 import { Badge } from '../../components/ui/Badge.jsx';
 import { Button } from '../../components/ui/Button.jsx';
 import { Card } from '../../components/ui/Card.jsx';
 import { Skeleton } from '../../components/ui/Skeleton.jsx';
 import { Toast } from '../../components/ui/Toast.jsx';
-
-/**
- * Renders a QR code paired with the 6-character text pickup code.
- * @param {object} props
- * @param {string} props.code
- */
-function PickupQr({ code }) {
-  const [dataUrl, setDataUrl] = useState('');
-
-  useEffect(() => {
-    QRCode.toDataURL(code, { width: 120, margin: 1 })
-      .then(setDataUrl)
-      .catch(() => setDataUrl(''));
-  }, [code]);
-
-  return (
-    <div className="mt-3 flex items-center gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-      {dataUrl ? (
-        <img
-          src={dataUrl}
-          alt={`QR code for pickup code ${code}`}
-          width={96}
-          height={96}
-          className="rounded-lg bg-white p-1"
-        />
-      ) : null}
-      <div>
-        <div className="text-xs font-semibold text-emerald-900">Pickup code</div>
-        <strong className="text-2xl font-extrabold tracking-widest text-emerald-950">{code}</strong>
-      </div>
-    </div>
-  );
-}
 
 /**
  * Customer reservations list (Upcoming, Collected, Missed/Cancelled) with QR and cancel.
@@ -62,14 +28,9 @@ export function MyReservationsPage({ auth }) {
     setLoading(true);
     try {
       const data = await apiRequest('/reservations/mine', { token: auth.accessToken });
-      setItems([...getDevSeedReservations(), ...(data.reservations || [])]);
+      setItems(data.reservations || []);
     } catch (err) {
-      const devRes = getDevSeedReservations();
-      if (devRes.length > 0) {
-        setItems(devRes);
-      } else {
-        setError(err.message || 'Could not load reservations');
-      }
+      setError(err.message || 'Could not load reservations');
     } finally {
       setLoading(false);
     }
@@ -100,14 +61,10 @@ export function MyReservationsPage({ auth }) {
     setError('');
     setStatusMsg('');
     try {
-      if (id?.startsWith('dev-res-') && import.meta.env.DEV) {
-        cancelDevSeedReservation(id);
-      } else {
-        await apiRequest(`/reservations/${id}/cancel`, {
-          method: 'POST',
-          token: auth.accessToken,
-        });
-      }
+      await apiRequest(`/reservations/${id}/cancel`, {
+        method: 'POST',
+        token: auth.accessToken,
+      });
       setItems((prev) => prev.map((r) => (r.id === id ? { ...r, status: 'cancelled' } : r)));
       setStatusMsg('Reservation cancelled.');
     } catch (err) {
@@ -172,6 +129,7 @@ export function MyReservationsPage({ auth }) {
               {r.status === 'reserved' ? (
                 <>
                   <PickupQr code={r.pickup_code} />
+                  <PickupDetails reservation={r} />
                   <div className="mt-4">
                     <Button variant="secondary" onClick={() => handleCancel(r.id)}>
                       Cancel reservation
